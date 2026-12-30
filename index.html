@@ -43,6 +43,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #8c2414}
 button:focus-visible{outline:3px solid var(--mare);outline-offset:3px}
 button.lieve{background:#f3dfae;color:var(--bruno);box-shadow:0 4px 0 #d9bd7d}
 button:disabled{opacity:.5;cursor:default}
+#daily small{display:block;color:inherit;font-size:12px;line-height:1.2}
+#voce{text-wrap:balance}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button.filo{background:none;color:#7a4a26;box-shadow:none;min-height:44px;margin-top:4px;padding:6px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 #go,#again{font:400 23px/1 Insegna,Banco,sans-serif;min-height:60px}
@@ -86,7 +88,7 @@ small{font-size:14px;color:#7a4a26}
 </div></div>
 <div class="pan" id="end"><div class="box">
 <h2 id="titolo"></h2><div id="stelle" role="img"></div>
-<div id="cassa"></div><p id="res"></p>
+<div id="cassa"></div><p id="res"></p><p id="voce"></p>
 <button id="again">Domani</button>
 <div id="spese"><p id="soldi2"></p><div class="merce" id="merce2"></div></div>
 <img id="card" alt="Scheda con il tuo risultato"><p><small>Tieni premuto sull'immagine per salvarla.</small></p>
@@ -107,6 +109,8 @@ const RESPIRO = 3;           // secondi di tregua quando capita un guaio, poi la
 const ERRORE = 3;            // secondi di pazienza persi se si dà il gusto sbagliato
 /* Il ritmo segue chi gioca: sale con tre stelle, scende con una. La sfida è uguale per tutti */
 const RITMO_SFIDA = 7;
+const SFIDA_DA = 4;            // giorno da cui si apre la sfida
+const RITMO_SESTO = 25;        // oltre questo ritmo i guai al giorno diventano sei
 const ritmoDopo = (r,stelle,voto)=>Math.max(1,Math.min(40,r+(stelle===3?(voto>2.85?2:1):stelle===2?-.25:-1.5)));   // di più se la giornata è quasi perfetta
 const pazienza = r=>14+36*Math.pow(.945,r-1);    // secondi, più 2,5 per ogni arancino ordinato
 const arrivo = r=>3.5+8.5*Math.pow(.93,r-1);   // secondi tra un cliente e l'altro
@@ -208,7 +212,7 @@ function preparaGiornata(){
   const libero=['scarafaggio','resto']; if(giorno>=2||sfida) libero.push('arrabbiato','comitiva','bruciati'); if(giorno>=3||sfida) libero.push('ripensa'); if(giorno>=4||sfida) libero.push('olio','luce');
   if(giorno>=2||sfida) libero.push('cenere','gabbiano'); if(giorno>=3||sfida) libero.push('clacson','banconota'); if(giorno>=4||sfida) libero.push('bombola','pos');
   for(let i=libero.length-1;i>=0;i--) if(PROTEGGE[libero[i]]&&livello(PROTEGGE[libero[i]])) libero.splice(i,1);
-  const nEv=sfida?5:Math.min(5,1+giorno), eventi=[]; while(eventi.length<nEv&&libero.length) eventi.push(libero.splice(caso(libero.length),1)[0]);
+  const nEv=sfida?5:Math.min(5,1+giorno)+(ritmo>RITMO_SESTO?1:0), eventi=[]; while(eventi.length<nEv&&libero.length) eventi.push(libero.splice(caso(libero.length),1)[0]);
   const posti=[]; for(let i=2;i<CLIENTI_GIORNO;i++) posti.push(i); const dove={}; for(const e of eventi) dove[posti.splice(caso(posti.length),1)[0]]=e;
   const nomi=new Set(); piano=[];
   for(let k=0;k<CLIENTI_GIORNO;k++){
@@ -250,9 +254,12 @@ function capita(q){
     const buono=g=>scorte[g].n>0&&!(scorte[g].frigge>0);
     if(!buono(q.cella)) q.cella=scorte.findIndex((s,g)=>buono(g));
     if(q.cella<0){ q.cella=0; q.fra=1; guai.push(q); return false; } }
-  disagio={tipo:q.tipo,g:q.cella,c:q.c,t:0,presi:0,colpi:0,spazzato:0}; suono.guaio(q.tipo); vibra([40,40,40]); return true;
+  disagio={nuovo:!sfida&&!salva.get('visti',[]).includes(q.tipo),tipo:q.tipo,g:q.cella,c:q.c,t:0,presi:0,colpi:0,spazzato:0}; suono.guaio(q.tipo); vibra([40,40,40]); return true;
 }
-function risolvi(){ if(!disagio) return; const calmato=disagio.tipo==='arrabbiato', [x,y]=puntoGuaio(); if(!calmato) mance+=1; scritta(x,y-20,calmato?'Calmato!':'Risolto! +1 €');
+/* La prima volta che si vede un guaio il tempo resta fermo finché non lo si risolve. Nella sfida no: è uguale per tutti */
+const fermo=()=>!!disagio&&disagio.nuovo;
+function imparato(t){ const v=salva.get('visti',[]); if(!v.includes(t)) salva.set('visti',v.concat(t)); }
+function risolvi(){ if(!disagio) return; imparato(disagio.tipo); const calmato=disagio.tipo==='arrabbiato', [x,y]=puntoGuaio(); if(!calmato) mance+=1; scritta(x,y-20,calmato?'Calmato!':'Risolto! +1 €');
   if(disagio.tipo==='bruciati'){ const s=scorte[disagio.g]; s.rifritti=s.n; s.n=0; s.frigge=s.durata=FRITTURA[livello('fritt')]; } brilla(x,y,14,'#ffd23f'); suono.cassa(); vibra(30); disagio=null; }
 const tregua=()=>disagio&&disagio.t<RESPIRO;
 
@@ -282,7 +289,7 @@ function metti(g,i,da){
 function servito(c,i){
   const q=c.t/c.max, p=c.posti.length*PREZZO, x=xCliente(i);
   fila++; serviti++; usciti++; if(lezione===1) lezione=2;
-  if(disagio&&disagio.tipo==='arrabbiato'&&disagio.c===c) disagio=null;
+  if(disagio&&disagio.tipo==='arrabbiato'&&disagio.c===c){ imparato('arrabbiato'); disagio=null; }
   const voto=q>.5&&!c.err?3:q>.22&&c.err<2?2:1; voti.push(voto);
   const m=voto===3&&!restoInArrivo?MANCIA:0;   // chi aspetta il resto lascia la mancia lì
   punti+=p; mance+=m;
@@ -298,7 +305,7 @@ function scritta(x,y,s){ scritte.push({x,y,s,t:1.2}); }
 function avanza(dt){
   if(stato!=='gioco') return;
   tempo+=dt; if(resto){ if(resto.fatto&&(resto.fatto-=dt)<=0) resto=null; return; }
-  const scuola=lezione===1, sosta=scuola||tregua(), olio=disagio&&(disagio.tipo==='olio'||disagio.tipo==='bombola');
+  const scuola=lezione===1, sosta=scuola||tregua()||fermo(), olio=disagio&&(disagio.tipo==='olio'||disagio.tipo==='bombola');
   if(!sosta) prossimo-=dt;
   cassaPop=Math.max(0,cassaPop-dt); ora+=(usciti/CLIENTI_GIORNO-ora)*dt*.6;
   for(const p of pezzi){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.t-=dt;} pezzi=pezzi.filter(p=>p.t>0);
@@ -308,7 +315,7 @@ function avanza(dt){
   scorte.forEach((s,g)=>{ s.caldo=Math.max(0,s.caldo-dt); if(s.frigge>0&&!olio&&(s.frigge-=dt)<=0){ s.frigge=0; s.n+=s.rifritti||INFORNATA[livello('teglie')]; s.rifritti=0; s.caldo=4; suono.fritti(); } });
   if(avviso&&(avviso.t-=dt)<=0) avviso=null;
   if(disagio){ disagio.t+=dt; // il gabbiano ne porta via uno ogni due secondi e mezzo, al massimo tre
-    if(disagio.tipo==='gabbiano'&&disagio.presi<3&&disagio.t>2.5*(disagio.presi+1)){ const s=scorte[disagio.g]; disagio.presi++; if(s.n>0){ s.n--; const c=cella(disagio.g); scritta(c.x+c.w/2,c.y+30,'Uno in meno!'); suono.gabbiano(); } } }
+    if(disagio.tipo==='gabbiano'&&!disagio.nuovo&&disagio.presi<3&&disagio.t>2.5*(disagio.presi+1)){ const s=scorte[disagio.g]; disagio.presi++; if(s.n>0){ s.n--; const c=cella(disagio.g); scritta(c.x+c.w/2,c.y+30,'Uno in meno!'); suono.gabbiano(); } } }
   for(const q of guai) q.fra-=dt;
   if(!disagio&&!scuola){ const q=guai.findIndex(q=>q.fra<=0); if(q>=0) capita(guai.splice(q,1)[0]); }
   clienti.forEach((c,i)=>{ if(!c) return; c.entra=Math.min(1,c.entra+dt*3); c.anzi=Math.max(0,c.anzi-dt); c.no=Math.max(0,(c.no||0)-dt);
@@ -615,6 +622,7 @@ function quadro(){
   for(let i=0;i<3;i++){ if(clienti[i]) disegnaCliente(g,clienti[i],i,false); else if(grazie[i]) disegnaCliente(g,{...grazie[i],entra:1,t:1,max:1},i,true); }
   for(let i=0;i<3;i++){ if(clienti[i]) fumettoOrdine(g,clienti[i],i); else if(grazie[i]){ const x=xCliente(i), n=grazie[i].voto; for(let k=0;k<n;k++) cuore(g,x+(k-(n-1)/2)*20,L.fum+52-(calmo?0:(1.3-grazie[i].t)*10),7); } }
   bancone(g,x0,x1); riq(g,x0,L.lav,x1-x0,L.vas-L.lav,0,'#0d4357'); lavagna(g,x0,x1); vetrina(g); vassoio(g,x0,x1,y1); disegnaGuaio(g);
+  if(fermo()&&stato==='gioco'){ riq(g,70,L.lav+31,220,24,12,'#fff6dc'); testo(g,'Guaio nuovo: il tempo è fermo',180,L.lav+44,13,'#c93a24'); }
   for(const p of pezzi) tondo(g,p.x,p.y,p.r,p.col);
   for(const v of voli){ const t=1-Math.pow(1-v.t,2); arancino(g,v.x0+(v.x1-v.x0)*t,v.y0+(v.y1-v.y0)*t-Math.sin(t*3.1416)*34,22,v.g); }
   for(const m of volo){ const t=Math.max(0,m.t), e=t*t; const x=m.x+(22-m.x)*e, y=m.y+(22-m.y)*e-Math.sin(t*3.14159)*46; tondo(g,x,y,8,'#f0b21c'); tondo(g,x,y,5.5,'#ffdf6b'); testo(g,'€',x,y+.5,8,'#8a5a0a'); }
@@ -658,6 +666,7 @@ function fine(){
   testo(g,cassa+' €',540,965,190,'#0d4357','center',1); testo(g,serviti+' clienti serviti su '+CLIENTI_GIORNO,540,1100,50,'#43210f'); testo(g,sfida?'Sfida del '+oggi():'Giorno '+giorno,540,1175,44,'#7a4a26');
   $('card').src=o.toDataURL('image/png'); file=null; $('share').style.display='none';
   o.toBlob(b=>{try{file=new File([b],'arancini.png',{type:'image/png'});}catch(e){} $('share').style.display=file&&navigator.canShare&&navigator.canShare({files:[file]})?'':'none';});
+  $('voce').textContent=!sfida&&salva.get('ritmo',ritmo)>ritmo?'Si è sparsa la voce: domani più clienti di fretta.':''; $('voce').style.display=$('voce').textContent?'':'none';
   $('again').textContent=sfida?'Riprova la sfida':'Domani, giorno '+(giorno+1); mostra('end');
 }
 /* La bottega: si compra con l'incasso */
@@ -665,7 +674,7 @@ function merci(){ const m=[]; if(arrediN<ARREDI.length) m.push({n:ARREDI[arrediN
   for(const q of MIGLIORIE) if(liv[q.k]<q.p.length) m.push({n:q.n,d:q.d,p:q.p[liv[q.k]],fai(){liv[q.k]++;salva.set(q.k,liv[q.k]);}}); return m; }
 function scaffale(){ for(const n of [1,2]){ $('soldi'+n).textContent='Hai da parte '+soldi+' €'; const d=$('merce'+n); d.textContent=''; const lista=merci(); if(!lista.length) d.textContent='Il locale ha già tutto.';
   for(const q of lista){ const b=document.createElement('button'), a=document.createElement('span'), s=document.createElement('small'), p=document.createElement('b'); a.textContent=q.n; s.textContent=q.d; p.textContent=q.p+' €'; b.append(a,s,p); b.disabled=soldi<q.p; b.onclick=()=>{ if(soldi<q.p) return; soldi-=q.p; salva.set('soldi',soldi); q.fai(); suono.avvia(); suono.cassa(); vibra(30); scaffale(); }; d.append(b); } } }
-function menu(){ sfida=false; stato='menu'; azzera(); giorno=salva.get('giorno',1); ritmo=5; rnd=Math.random; preparaGiornata();
+function menu(){ sfida=false; stato='menu'; azzera(); giorno=salva.get('giorno',1); $('daily').disabled=giorno<SFIDA_DA; $('daily').innerHTML=giorno<SFIDA_DA?'Sfida del giorno<small>Si apre al giorno '+SFIDA_DA+'</small>':'Sfida del giorno'; ritmo=5; rnd=Math.random; preparaGiornata();
   clienti=piano.slice(0,3).map((p,i)=>({...p,gruppo:null,nome:p.nome==='La comitiva'?'Agata':p.nome,posti:p.posti.slice(0,4),pieno:p.posti.slice(0,4).map(()=>false),t:1,max:1,entra:1,anzi:0,err:0}));
   const r=salva.get('giornata.sfida.'+oggi(),0); $('best').firstChild.textContent='Giorno '+giorno+', '+soldi+' € da parte'+(r?'. Sfida di oggi: '+r+' €':''); mostra('start'); }
 function pausa(){ if(stato!=='gioco') return; stato='pausa'; drag=null; $('suoni').textContent=['Musica e suoni','Solo suoni','Silenzio'][audio]; mostra('pausa'); }
