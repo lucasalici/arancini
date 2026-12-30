@@ -18,7 +18,7 @@ Gusti: ragù, pistacchio, spinaci, norma, burro, burro e prosciutto, nero di sep
 ![Il banco](docs/screenshot.png)
 
 ## Com'è fatto
-Un solo `index.html`: HTML, CSS e JavaScript, senza librerie né build. La scena è disegnata su canvas, musica e suoni nascono nel browser con la Web Audio API. Si installa sul telefono e funziona anche senza rete. I progressi restano sul telefono.
+Un solo `index.html`: HTML, CSS e JavaScript, senza librerie né build. La scena è disegnata su canvas, la tarantella 8-bit e i suoni nascono nel browser con la Web Audio API. Si installa sul telefono e funziona anche senza rete. I progressi restano sul telefono.
 
 ## La filosofia
 Un gioco da fila alla posta: semplice, rilassante, senza pubblicità e senza soldi veri. Se salti un giorno non perdi niente.
