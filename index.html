@@ -62,8 +62,8 @@ small{font-size:12px;opacity:.75}
 const FRITTURA = 8;          // secondi di attesa dalla cucina
 const INFORNATA = 5;         // arancini per volta
 const CHIAMA_DA = 2;         // si può chiamare la cucina da questa scorta in giù
-const PAZIENZA = 75;         // secondi di pazienza, il primo giorno
-const PAZIENZA_MIN = 45;
+const PAZIENZA = 52;         // secondi di pazienza, il primo giorno
+const PAZIENZA_MIN = 32;
 const ARRIVO = 12;           // secondi tra un cliente e l'altro
 const CLIENTI_GIORNO = 12;
 const PREZZO = 3;            // euro ad arancino
@@ -72,7 +72,7 @@ const DISAGIO_OGNI = 20;     // secondi circa tra un disagio e l'altro
 const GUSTI = [ // forma: punta, tondo, ovale
   {n:'Ragù',c:'#c4501f',f:'punta'}, {n:'Pistacchio',c:'#7da32b',f:'punta'},
   {n:'Spinaci',c:'#2f7a34',f:'ovale'}, {n:'Norma',c:'#7a3f86',f:'ovale'},
-  {n:'Burro',c:'#e0ab1f',f:'tondo'}, {n:'Burro e prosciutto',breve:'Prosciutto',c:'#e4808c',f:'tondo'},
+  {n:'Burro',c:'#e0ab1f',f:'tondo'}, {n:'Prosciutto',c:'#e4808c',f:'tondo'},
   {n:'Nero di seppia',breve:'Nero seppia',c:'#35323c',f:'tondo'}, {n:'Salmone',c:'#f07a52',f:'tondo'}
 ];
 const UOMINI=['Alfio','Agatino','Nunzio','Carmelo','Orazio','Santo','Saro','Turi','Iano','Pippo','Concetto','Melo','Tino','Angelo'];
@@ -147,7 +147,7 @@ function nuovoCliente(i){
   const g=[]; while(g.length<tipi){const x=caso(8); if(!g.includes(x))g.push(x);}
   const posti=g.slice(); while(posti.length<tot)posti.push(g[caso(g.length)]);
   posti.sort((a,b)=>a-b);
-  const max=Math.max(PAZIENZA_MIN,PAZIENZA-(giorno-1)*5)+tot*3;
+  const max=Math.max(PAZIENZA_MIN,PAZIENZA-(giorno-1)*4)+tot*2.5;
   const usati=clienti.filter(Boolean).map(c=>c.nome); let chi; do{chi=tizio();}while(usati.includes(chi.nome));
   clienti[i]={nome:chi.nome,posti,pieno:posti.map(()=>false),t:max,max,entra:0,anzi:0,look:chi.look};
   grazie[i]=null; if(!clienti[scelto]) scelto=i;
@@ -180,7 +180,7 @@ function risolvi(){ if(!disagio||disagio.tipo==='ripensa'||disagio.tipo==='comit
 function nuovaComitiva(i){
   ncl++; const tot=8+caso(Math.min(5,1+giorno)), g=[]; while(g.length<2+caso(2)){const x=caso(8); if(!g.includes(x))g.push(x);}
   const posti=g.slice(); while(posti.length<tot)posti.push(g[caso(g.length)]); posti.sort((a,b)=>a-b);
-  const max=PAZIENZA+tot*5;
+  const max=PAZIENZA+tot*4;
   clienti[i]={nome:'La comitiva',gruppo:[tizio().look,tizio().look,tizio().look],posti,pieno:posti.map(()=>false),t:max,max,entra:0,anzi:0};
   clienti[i].look=clienti[i].gruppo[0]; grazie[i]=null; scelto=i; suono.porta(); suono.porta();
 }

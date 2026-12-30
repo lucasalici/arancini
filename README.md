@@ -14,7 +14,7 @@ Sei il commesso al banco. Entrano i clienti, ordinano, e tu riempi il vassoio.
 - A volte c'è da dare il resto, o arriva la comitiva.
 - Una giornata sono 12 clienti. A fine giornata arrivano le stelle e qualcosa di nuovo per il locale.
 
-Gusti: ragù, pistacchio, spinaci, norma, burro, burro e prosciutto, nero di seppia, salmone.
+Gusti: ragù, pistacchio, spinaci, norma, burro, prosciutto, nero di seppia, salmone.
 
 ![Il banco](docs/screenshot.png)
 
