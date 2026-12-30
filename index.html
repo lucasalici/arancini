@@ -292,7 +292,7 @@ function annuncia(s,t){ avviso={s,t}; }
 /* ===== Guai: uno alla volta, si risolvono con un tocco. Chi li ignora ne paga le conseguenze ===== */
 const INFESTA=t=>t==='scarafaggio'||t==='topo'||t==='api';   // occupano un gusto finché non si toccano
 const DICLIENTE=t=>t==='arrabbiato'||t==='arancina';   // si risolvono toccando il cliente
-const TESTI={arancina:'Ha detto arancina! Toccalo',scirocco:'Scirocco! Accendi il ventilatore',api:'Le api! Toccale 3 volte',topo:'Un topo in vetrina! Toccalo',scarafaggio:'Uno scarafaggio! Toccalo',olio:'Cucina ferma: cambia l\'olio',luce:'È andata via la luce! Tocca',arrabbiato:'Qualcuno si scalda! Toccalo',bruciati:'Carbonizzati! Toccali e rifriggi',cenere:'Cenere dell\'Etna! Spazzala col dito',gabbiano:'Un gabbiano! Caccialo',bombola:'Gas finito! Cambia la bombola',pos:'Il POS non prende: toccalo 3 volte'};
+const TESTI={arancina:'Ha detto arancina! Toccalo',scirocco:'Scirocco! Accendi il ventilatore',api:'Le api! Toccale 3 volte',topo:'Un topo in vetrina! Toccalo',scarafaggio:'Uno scarafaggio! Toccalo',olio:'Cucina ferma: cambia l\'olio',luce:'È andata via la luce! Tocca',arrabbiato:'Qualcuno si scalda! Toccalo',bruciati:'Carbonizzati! Toccali e rifriggi',cenere:'Cenere dell\'Etna! Puliscila col dito',gabbiano:'Un gabbiano! Caccialo',bombola:'Gas finito! Cambia la bombola',pos:'Il POS non prende: toccalo 3 volte'};
 const PAROLACCE=['#@%&!','!#*@§%','@#$!?','*§@#!!'];
 function capita(q){
   const i=clienti.indexOf(q.c);
@@ -309,7 +309,7 @@ function capita(q){
     const buono=g=>scorte[g].n>0&&!(scorte[g].frigge>0);
     if(!buono(q.cella)) q.cella=scorte.findIndex((s,g)=>buono(g));
     if(q.cella<0){ q.cella=0; q.fra=1; guai.push(q); return false; } }
-  disagio={nuovo:!sfida&&!salva.get('visti',[]).includes(q.tipo),tipo:q.tipo,g:q.cella,c:q.c,t:0,presi:0,colpi:0,spazzato:0}; suono.guaio(q.tipo); vibra([40,40,40]); return true;
+  disagio={nuovo:!sfida&&!salva.get('visti',[]).includes(q.tipo),tipo:q.tipo,g:q.cella,c:q.c,t:0,presi:0,colpi:0,tratti:[],pulite:new Set(),velo:null}; suono.guaio(q.tipo); vibra([40,40,40]); return true;
 }
 /* La prima volta che si vede un guaio il tempo resta fermo finché non lo si risolve. Nella sfida no: è uguale per tutti */
 const fermo=()=>!!disagio&&disagio.nuovo;
@@ -758,8 +758,13 @@ function disegnaGuaio(g){ if(!disagio||stato!=='gioco') return; const [x,y]=punt
   if(t==='gabbiano'){ const v=calmo?0:Math.sin(tempo*9)*9, ell=(a,b,rx,ry,q,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(a,b,rx,ry,q,0,6.2832);g.fill();};
     ell(x-24,y-8-v,24,8,.5-v*.03,'#cfd8dc'); ell(x+24,y-8-v,24,8,-.5+v*.03,'#cfd8dc'); ell(x,y,17,21,0,'#fff'); tondo(g,x,y-22,12,'#fff'); tondo(g,x-4,y-24,2,'#222'); tondo(g,x+4,y-24,2,'#222');
     g.fillStyle='#f0980c'; g.beginPath(); g.moveTo(x-5,y-19); g.lineTo(x+5,y-19); g.lineTo(x,y-8); g.fill(); riq(g,x-9,y+18,3,9,1,'#f0980c'); riq(g,x+6,y+18,3,9,1,'#f0980c'); }
-  if(t==='cenere'){ const q=seme('cenere'), a=1-disagio.spazzato/520; g.save(); g.globalAlpha=Math.max(.15,a); g.translate(L.vx,0); riq(g,6,L.vet,348,L.vf-L.vet-6,10,'rgba(78,72,70,.5)');
-    for(let i=0;i<260;i++) tondo(g,8+q()*344,L.vet+q()*(L.vf-L.vet-10),1.5+q()*4,['#4c4644','#6f6966','#96908c'][i%3]); g.restore(); }
+  if(t==='cenere'){ const h=L.vf-L.vet, q=seme('fiocchi'), fatto=Math.min(1,disagio.pulite.size/(48*CENERE_DA_PULIRE)); g.drawImage(velo(disagio),L.vx,L.vet,360,h);
+    // cade ancora dall'alto, sopra tutto il locale
+    for(let i=0;i<70;i++){ const v=34+q()*50, x0=q()*360, y0=q()*(L.vf-44), rr=1.2+q()*2.4, t2=calmo?0:tempo; tondo(g,x0+Math.sin(t2*1.4+i)*9,44+(y0+t2*v)%(L.vf-44),rr,i%3?'rgba(84,76,73,.8)':'rgba(140,132,126,.8)'); }
+    const cx=L.vx+180, cy=L.vet+h/2;
+    if(!disagio.tratti.length){ riq(g,cx-128,cy-58,256,116,20,'#c93a24'); riq(g,cx-124,cy-54,248,108,17,'#fff6dc'); testo(g,'Striscia il dito',cx,cy-32,24,'#c93a24','center',1);
+      const dx=calmo?0:Math.sin(tempo*4)*66; g.strokeStyle='#d9a441'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(cx-84,cy+6); g.lineTo(cx+84,cy+6); g.moveTo(cx-72,cy-4); g.lineTo(cx-86,cy+6); g.lineTo(cx-72,cy+16); g.moveTo(cx+72,cy-4); g.lineTo(cx+86,cy+6); g.lineTo(cx+72,cy+16); g.stroke(); manina(g,cx+dx,cy+22); }
+    else { riq(g,cx-96,L.vf-38,192,24,12,'#fff6dc'); riq(g,cx-90,L.vf-32,180,12,6,'#e6d3ac'); riq(g,cx-90,L.vf-32,Math.max(12,180*fatto),12,6,'#2f9e54'); } }
   if(t==='bombola'){ tondo(g,x,y,50,'#c93a24'); tondo(g,x,y,45,'#fff6dc'); riq(g,x-19,y-20,38,52,[14,14,8,8],'#d8402b'); riq(g,x-10,y-31,20,11,3,'#5a4a44'); riq(g,x-15,y-4,30,5,2,'#fff6dc'); testo(g,'GAS',x,y+14,13,'#fff','center',1); }
   if(t==='pos'){ tondo(g,x,y,50,'#c93a24'); tondo(g,x,y,45,'#fff6dc'); riq(g,x-20,y-32,40,64,8,'#2b3a42'); riq(g,x-14,y-26,28,20,3,'#8fd48a'); testo(g,'…',x,y-18,16,'#1b3a22','center',1);
     for(let i=0;i<9;i++) riq(g,x-13+(i%3)*10,y+i/3*0+Math.floor(i/3)*8,6,5,1.5,'#dfe7ea'); for(let i=0;i<3;i++) tondo(g,x-14+i*14,y+40,4,i<disagio.colpi?'#2f9e54':'#d9c7a0'); }
@@ -905,7 +910,7 @@ cv.addEventListener('pointerdown',e=>{
   if(stato!=='gioco'||drag) return; suono.avvia(); const p=punto(e);
   if(p.y<48){ if(p.x>=W-56) pausa(); return; }
   if(resto){ TAGLI.forEach((v,k)=>{ const b=tasto(k); if(p.x>=b.x-4&&p.x<b.x+b.w+4&&p.y>=b.y-6&&p.y<=b.y+b.h+6) dai(v); }); return; }
-  if(disagio){ const [x,y]=puntoGuaio(), t=disagio.tipo; if(t==='cenere'&&p.x>=L.vx&&p.y>=L.vet&&p.y<L.vf){ drag=null; spazza={x:p.x,y:p.y}; passata(70); return; }
+  if(disagio){ const [x,y]=puntoGuaio(), t=disagio.tipo; if(t==='cenere'&&p.x>=L.vx&&p.y>=L.vet&&p.y<L.vf){ drag=null; spazza={x:p.x,y:p.y,x0:p.x,y0:p.y,mosso:false}; passata(p,p); return; }
     if(t==='pos'&&vicino(p,x,y,56)){ disagio.colpi++; suono.moneta(); if(disagio.colpi>=3) risolvi(); return; }
     if(t==='gabbiano'){ const c=cella(disagio.g); if(p.x>=c.x&&p.x<=c.x+c.w&&p.y>=c.y&&p.y<=c.y+c.h){ risolvi(); return; } }
     if(t==='luce'||t!=='cenere'&&t!=='pos'&&t!=='api'&&p.x>=L.vx&&p.y>=L.lav&&p.y<L.lav+28||(t==='olio'||t==='bombola'||t==='scirocco')&&vicino(p,x,y,52)){ risolvi(); return; }
@@ -917,9 +922,24 @@ cv.addEventListener('pointerdown',e=>{
     drag={g,x:p.x,y:p.y,x0:p.x,y0:p.y,id:e.pointerId,mosso:false}; try{cv.setPointerCapture(e.pointerId);}catch(_){} return; } }
 });
 let spazza=null; // il dito che spazza la cenere
-function passata(n){ if(!disagio||disagio.tipo!=='cenere') return; disagio.spazzato+=n; if(disagio.spazzato>=520){ spazza=null; risolvi(); } }
-for(const n of ['pointerup','pointercancel']) cv.addEventListener(n,()=>spazza=null);
-cv.addEventListener('pointermove',e=>{ if(spazza){ const p=punto(e); passata(Math.min(60,Math.hypot(p.x-spazza.x,p.y-spazza.y))); if(spazza) spazza=p; } });
+/* La cenere sparisce dove passa il dito. La vetrina è divisa in 8×6 caselle: basta pulirne sette su dieci */
+const CENERE_DA_PULIRE=.7, PENNELLO=36;
+function passata(a,b){ if(!disagio||disagio.tipo!=='cenere') return; const d=disagio, h=L.vf-L.vet, n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/14));
+  for(let i=1;i<=n;i++){ const x=a.x+(b.x-a.x)*i/n-L.vx, y=a.y+(b.y-a.y)*i/n-L.vet; if(x<-PENNELLO||x>360+PENNELLO||y<-PENNELLO||y>h+PENNELLO) continue; const t=[x/360,y/h]; d.tratti.push(t); if(d.velo) gratta(d.velo,t);
+    for(let k=0;k<48;k++) if(Math.hypot(x-(k%8+.5)*45,y-(Math.floor(k/8)+.5)*h/6)<PENNELLO) d.pulite.add(k); }
+  if(d.pulite.size>=48*CENERE_DA_PULIRE){ spazza=null; risolvi(); } }
+function gratta(o,[u,v]){ const c=o.getContext('2d'); c.globalCompositeOperation='destination-out'; c.beginPath(); c.arc(u*o.width,v*o.height,PENNELLO*o.width/360,0,6.2832); c.fill(); c.globalCompositeOperation='source-over'; }
+/* Lo strato di cenere: grigio, a mucchietti. Si disegna una volta, poi il dito lo gratta via */
+function velo(d){ const h=Math.round(L.vf-L.vet); if(d.velo&&d.velo.height===h*2) return d.velo; const o=d.velo=document.createElement('canvas'); o.width=720; o.height=h*2; const g=o.getContext('2d'), q=seme('cenere'); g.scale(2,2);
+  riq(g,3,0,354,h-4,12,'rgba(112,104,100,.9)');
+  for(let i=0;i<46;i++){ const x=14+q()*332, y=8+q()*(h-22), rx=14+q()*26; g.fillStyle=['rgba(70,64,62,.5)','rgba(160,152,146,.55)','rgba(88,80,77,.5)'][i%3]; g.beginPath(); g.ellipse(x,y,rx,rx*.42,0,3.1416,6.2832); g.fill(); }
+  for(let i=0;i<520;i++) tondo(g,5+q()*350,3+q()*(h-10),.8+q()*2.6,['#3f3a39','#5d5755','#b8b0aa','#2e2a29'][i%4]);
+  d.tratti.forEach(t=>gratta(o,t)); return o; }
+function manina(g,x,y){ const c='#f2c6a0', o='#8a4a2a'; g.save(); g.translate(x,y); g.lineWidth=2; g.strokeStyle=o; g.fillStyle=c;
+  g.beginPath(); g.roundRect(-6,-22,12,30,6); g.fill(); g.stroke(); g.beginPath(); g.roundRect(-13,0,28,24,[9,9,11,11]); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-5,2); g.lineTo(5,2); g.lineWidth=3; g.strokeStyle=c; g.stroke(); g.restore(); }
+cv.addEventListener('pointerup',()=>{ if(spazza&&!spazza.mosso&&disagio&&disagio.tipo==='cenere') scritta(L.vx+180,L.vf-50,'Striscia il dito!'); spazza=null; });
+cv.addEventListener('pointercancel',()=>spazza=null);
+cv.addEventListener('pointermove',e=>{ if(spazza){ const p=punto(e); if(Math.hypot(p.x-spazza.x0,p.y-spazza.y0)>14) spazza.mosso=true; passata(spazza,p); if(spazza) Object.assign(spazza,p); } });
 cv.addEventListener('pointermove',e=>{ if(drag&&e.pointerId===drag.id){ Object.assign(drag,punto(e)); if(Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>14) drag.mosso=true; } });
 cv.addEventListener('pointerup',e=>{
   if(!drag||e.pointerId!==drag.id) return; const p=punto(e), d=drag; drag=null; if(stato!=='gioco'||resto) return;
