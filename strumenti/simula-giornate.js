@@ -6,7 +6,7 @@ window.gioca=(o)=>{ const dt=.05; let az=1.5,t=0; const quando={luce:1};
   if(disagio&&disagio.tipo==='luce')continue;
   const f=scorte.findIndex(s=>s.n<=CHIAMA_DA&&!s.frigge); if(f>=0&&Math.random()<o.F){ chiama(f); az=o.A*.5; continue; }
   const ord=clienti.map((c,i)=>[c,i]).filter(a=>a[0]).sort((a,b)=>a[0].t-b[0].t);
-  for(const [c,i] of ord){ const k=c.posti.findIndex((v,j)=>!c.pieno[j]&&scorte[v].n>0&&!(disagio&&disagio.tipo==='scarafaggio'&&disagio.g===v)); if(k>=0){ az=o.A; if(scelto!==i){scelto=i;az+=.6;}
+  for(const [c,i] of ord){ const k=c.posti.findIndex((v,j)=>!c.pieno[j]&&scorte[v].n>0&&!(disagio&&(disagio.tipo==='scarafaggio'||disagio.tipo==='bruciati')&&disagio.g===v)); if(k>=0){ az=o.A; if(scelto!==i){scelto=i;az+=.6;}
     if(Math.random()<o.E){ const w=[0,1,2,3,4,5,6,7].find(g=>!c.posti.includes(g)&&scorte[g].n>0); if(w!==undefined)metti(w,i); } else metti(c.posti[k],i); break; } }
  }
  return stato==='gioco'?null:t; };

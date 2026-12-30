@@ -10,7 +10,7 @@ Sei il commesso al banco. Entrano i clienti, ordinano, e tu riempi il vassoio.
 - Tocca gli arancini che il cliente ha ordinato: finiscono sul suo vassoio. Per servire un altro cliente toccalo, oppure trascina l'arancino fino a lui.
 - Quando di un gusto ne restano due compare la padella: toccala e la cucina ne frigge altri.
 - Se dai il gusto sbagliato il cliente perde un po' di pazienza e non lascia la mancia (al massimo 1 € a cliente).
-- Ogni tanto capita un guaio (lo scarafaggio, l'olio, la luce, chi ci ripensa, chi si arrabbia). Si risolve con un tocco; se lo ignori, il tempo corre lo stesso.
+- Ogni tanto capita un guaio (lo scarafaggio, l'olio, la luce, gli arancini carbonizzati da rifriggere, chi ci ripensa, chi si arrabbia). Si risolve con un tocco; se lo ignori, il tempo corre lo stesso.
 - A volte c'è da dare il resto, o arriva la comitiva.
 - Una giornata sono 12 clienti. Le stelle dipendono da quanto li hai fatti aspettare e dagli errori.
 - Con l'incasso compri arredi e migliorie per il locale.

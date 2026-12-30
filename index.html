@@ -198,7 +198,7 @@ function seme(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0)
 const caso=n=>Math.floor(rnd()*n);
 /* La giornata si decide tutta all'apertura: così la sfida è uguale per tutti, qualunque sia la velocità */
 function preparaGiornata(){
-  const libero=['scarafaggio','resto']; if(giorno>=2||sfida) libero.push('arrabbiato','comitiva'); if(giorno>=3||sfida) libero.push('ripensa'); if(giorno>=4||sfida) libero.push('olio','luce');
+  const libero=['scarafaggio','resto']; if(giorno>=2||sfida) libero.push('arrabbiato','comitiva','bruciati'); if(giorno>=3||sfida) libero.push('ripensa'); if(giorno>=4||sfida) libero.push('olio','luce');
   const nEv=sfida?5:Math.min(5,1+giorno), eventi=[]; while(eventi.length<nEv&&libero.length) eventi.push(libero.splice(caso(libero.length),1)[0]);
   const posti=[]; for(let i=2;i<CLIENTI_GIORNO;i++) posti.push(i); const dove={}; for(const e of eventi) dove[posti.splice(caso(posti.length),1)[0]]=e;
   const nomi=new Set(); piano=[];
@@ -219,11 +219,12 @@ function nuovoCliente(i){
   if(p.evento==='comitiva') annuncia('È arrivata la comitiva!',3);
   else if(p.evento) guai.push({tipo:p.evento,c:clienti[i],fra:3.5,cella:p.cella});
 }
-function chiama(g){ const s=scorte[g]; if(s.frigge>0||s.n>CHIAMA_DA) return false; s.frigge=s.durata=FRITTURA[livello('fritt')]; if(lezione===2) lezione=3; return true; }
+function chiama(g){ const s=scorte[g]; if(arsi_in(g)||s.frigge>0||s.n>CHIAMA_DA) return false; s.frigge=s.durata=FRITTURA[livello('fritt')]; if(lezione===2) lezione=3; return true; }
+const arsi_in=g=>!!disagio&&disagio.tipo==='bruciati'&&disagio.g===g;
 function annuncia(s,t){ avviso={s,t}; }
 
 /* ===== Guai: uno alla volta, si risolvono con un tocco. Chi li ignora ne paga le conseguenze ===== */
-const TESTI={scarafaggio:'Uno scarafaggio! Toccalo',olio:'Cucina ferma: cambia l\'olio',luce:'È andata via la luce! Tocca',arrabbiato:'Qualcuno si scalda! Toccalo'};
+const TESTI={scarafaggio:'Uno scarafaggio! Toccalo',olio:'Cucina ferma: cambia l\'olio',luce:'È andata via la luce! Tocca',arrabbiato:'Qualcuno si scalda! Toccalo',bruciati:'Carbonizzati! Toccali e rifriggi'};
 const PAROLACCE=['#@%&!','!#*@§%','@#$!?','*§@#!!'];
 function capita(q){
   const i=clienti.indexOf(q.c);
@@ -233,9 +234,14 @@ function capita(q){
     const coppie=c.posti.map((v,j)=>[v,c.pieno[j]]).sort((a,b)=>POSTO[a[0]]-POSTO[b[0]]); c.posti=coppie.map(a=>a[0]); c.pieno=coppie.map(a=>a[1]); c.anzi=4;
     annuncia(c.nome+' ci ripensa!',3); suono.porta(); return true; }
   if(q.tipo==='arrabbiato'&&i<0) return true;
+  if(q.tipo==='bruciati'){ // bruciano solo arancini già sul vassoio: se ora non ce ne sono, il guaio aspetta
+    const buono=g=>scorte[g].n>0&&!(scorte[g].frigge>0);
+    if(!buono(q.cella)) q.cella=scorte.findIndex((s,g)=>buono(g));
+    if(q.cella<0){ q.cella=0; q.fra=1; guai.push(q); return false; } }
   disagio={tipo:q.tipo,g:q.cella,c:q.c,t:0}; suono.guaio(q.tipo); vibra([40,40,40]); return true;
 }
-function risolvi(){ if(!disagio) return; const calmato=disagio.tipo==='arrabbiato', [x,y]=puntoGuaio(); if(!calmato) mance+=1; scritta(x,y-20,calmato?'Calmato!':'Risolto! +1 €'); brilla(x,y,14,'#ffd23f'); suono.cassa(); vibra(30); disagio=null; }
+function risolvi(){ if(!disagio) return; const calmato=disagio.tipo==='arrabbiato', [x,y]=puntoGuaio(); if(!calmato) mance+=1; scritta(x,y-20,calmato?'Calmato!':'Risolto! +1 €');
+  if(disagio.tipo==='bruciati'){ const s=scorte[disagio.g]; s.rifritti=s.n; s.n=0; s.frigge=s.durata=FRITTURA[livello('fritt')]; } brilla(x,y,14,'#ffd23f'); suono.cassa(); vibra(30); disagio=null; }
 const tregua=()=>disagio&&disagio.t<RESPIRO;
 
 /* ===== Il resto ===== */
@@ -249,7 +255,7 @@ function dai(v){ if(!resto||resto.fatto) return; resto.dato+=v; const giusto=res
 
 /* ===== Servire ===== */
 function metti(g,i,da){
-  const c=clienti[i]; if(!c||disagio&&(disagio.tipo==='luce'||disagio.tipo==='scarafaggio'&&disagio.g===g)) return false;
+  const c=clienti[i]; if(!c||disagio&&(disagio.tipo==='luce'||disagio.tipo==='scarafaggio'&&disagio.g===g)||arsi_in(g)) return false;
   if(scorte[g].n<=0){ chiama(g); return false; }
   const k=c.posti.findIndex((v,j)=>v===g&&!c.pieno[j]);
   if(k<0){ suono.no(); vibra(60); c.err++; c.no=.5; if(lezione!==1){ c.t=Math.max(1,c.t-ERRORE); fila=0; } scritta(xCliente(i),L.testa,'Non è il suo!'); return false; }
@@ -287,7 +293,7 @@ function avanza(dt){
   for(const m of volo){ m.t+=dt*1.7; if(m.t>=1){cassaPop=.2; suono.moneta();} } volo=volo.filter(m=>m.t<1);
   for(const v of voli) v.t+=dt*(calmo?20:4.5); voli=voli.filter(v=>v.t<1);
   grazie.forEach((g,i)=>{ if(g&&(g.t-=dt)<=0) grazie[i]=null; });
-  scorte.forEach((s,g)=>{ s.caldo=Math.max(0,s.caldo-dt); if(s.frigge>0&&!olio&&(s.frigge-=dt)<=0){ s.frigge=0; s.n+=INFORNATA[livello('teglie')]; s.caldo=4; suono.fritti(); } });
+  scorte.forEach((s,g)=>{ s.caldo=Math.max(0,s.caldo-dt); if(s.frigge>0&&!olio&&(s.frigge-=dt)<=0){ s.frigge=0; s.n+=s.rifritti||INFORNATA[livello('teglie')]; s.rifritti=0; s.caldo=4; suono.fritti(); } });
   if(avviso&&(avviso.t-=dt)<=0) avviso=null;
   if(disagio) disagio.t+=dt;
   for(const q of guai) q.fra-=dt;
@@ -447,10 +453,16 @@ function posto(c,i){ const n=c.posti.length, col=n<=4?n:n<=8?4:5, righe=Math.cei
   return [180+(i%col-(inR-1)/2)*(col===5?48:58), L.vas+38+alt*(r+.5)/righe]; }
 const raggio=n=>Math.min(n<=4?24:n<=8?18:15,(H-L.vas-46)/(n<=4?2.6:n<=8?4.7:6.9));
 function puntoGuaio(){ if(!disagio) return [180,300]; const t=disagio.tipo;
-  if(t==='scarafaggio'){ const c=cella(disagio.g); return [c.x+c.w/2,c.y+c.h/2]; }
+  if(t==='scarafaggio'||t==='bruciati'){ const c=cella(disagio.g); return [c.x+c.w/2,c.y+c.h/2]; }
   if(t==='arrabbiato') return [xCliente(Math.max(0,clienti.indexOf(disagio.c))),L.testa];
   return [180,L.vet+L.ch+4]; }
-const nudi={};
+const nudi={}, neri={};
+function arso(g,x,y,r,gu){ r=Math.round(r); const k=r+'_'+gu; let s=neri[k];
+  if(!s){ const n=nudo(r,gu), o=document.createElement('canvas'); o.width=o.height=n.o.width; const c=o.getContext('2d'), q=seme('arso'+gu), S=o.width/n.L;
+    c.drawImage(n.o,0,0); c.globalCompositeOperation='source-atop'; c.fillStyle='rgba(30,16,8,.87)'; c.fillRect(0,0,o.width,o.height);
+    for(let i=0;i<26;i++){ c.fillStyle=i%5?'rgba(120,112,104,.5)':'#d2561a'; c.beginPath(); c.arc(o.width/2+(q()*2-1)*r*.8*S,o.height/2+(q()*2-1)*r*.8*S,r*.05*S,0,6.2832); c.fill(); }
+    s=neri[k]={o,L:n.L}; }
+  g.drawImage(s.o,x-s.L/2,y-s.L/2,s.L,s.L); }
 function nudo(r,gu){ const k=r+'_'+gu; if(nudi[k]) return nudi[k]; return nudi[k]=stampo(r,gu,true); }
 function arancino(g,x,y,r,gu,al,senza){ r=Math.round(r); const s=senza?nudo(r,gu):stampo(r,gu); g.globalAlpha=al===undefined?1:al; g.drawImage(s.o,x-s.L/2,y-s.L/2,s.L,s.L); g.globalAlpha=1; }
 function vuoto(g,x,y,r,gu){ g.save(); g.translate(x,y); sagomaA(g,GUSTI[gu].f,r); g.fillStyle='rgba(120,80,30,.09)'; g.fill(); g.setLineDash([4,4]); g.lineWidth=1.6; g.strokeStyle='rgba(120,80,30,.5)'; g.stroke(); g.setLineDash([]); g.globalAlpha=.75; icona(g,gu,0,GUSTI[gu].f==='punta'?r*.2:0,r*.052); g.restore(); }
@@ -522,8 +534,8 @@ function vetrina(g){
     // teglia
     g.fillStyle='rgba(4,30,40,.35)'; g.beginPath(); g.ellipse(cx,base+13,40,6,0,0,6.2832); g.fill(); riq(g,c.x+3,base+3,c.w-6,11,[2,2,7,7],'#b9c7cc'); riq(g,c.x+3,base+3,c.w-6,3,1,'#eef5f6');
     const ov=q.f==='ovale', passo=ov?22:23, r=ov?13.8:16+(L.ch-92)*.035, poco=s.n<=CHIAMA_DA, davanti=Math.min(poco?2:3,n), dietro=poco?0:Math.min(2,Math.max(0,n-3)), sy=premuto&&!drag.mosso?2:0;
-    for(let i=0;i<dietro;i++) arancino(g,cx+(i-(dietro-1)/2)*passo,base-r*(ov?1:1.05)-(ov?6:8)+sy,r,gu,1,true);
-    for(let i=0;i<davanti;i++) arancino(g,poco?c.x+19+i*22:cx+(i-(davanti-1)/2)*passo,base-r*.62+sy,r,gu);
+    for(let i=0;i<dietro;i++) (arsi_in(gu)?arso:arancino)(g,cx+(i-(dietro-1)/2)*passo,base-r*(ov?1:1.05)-(ov?6:8)+sy,r,gu,1,true);
+    for(let i=0;i<davanti;i++) (arsi_in(gu)?arso:arancino)(g,poco?c.x+19+i*22:cx+(i-(davanti-1)/2)*passo,base-r*.62+sy,r,gu);
     if(s.caldo>0&&!calmo){ g.lineWidth=2.5; g.lineCap='round'; g.strokeStyle='rgba(255,255,255,'+Math.min(.85,s.caldo/3)+')'; for(let i=-1;i<=1;i++){ const f=Math.sin(tempo*5+i)*4,y=base-r*2.4; g.beginPath(); g.moveTo(cx+i*20,y); g.quadraticCurveTo(cx+i*20+f,y-8,cx+i*20,y-15); g.stroke(); } }
     // cartellino
     riq(g,c.x+3,c.y+c.h-22,c.w-6,20,6,'#fff6dc'); stretto(g,q.breve||q.n,cx,c.y+c.h-11,14,c.w-12,'#43210f');
@@ -550,6 +562,9 @@ function vassoio(g,x0,x1,y1){
 }
 function disegnaGuaio(g){ if(!disagio||stato!=='gioco') return; const [x,y]=puntoGuaio(), t=disagio.tipo;
   if(t==='scarafaggio'){ const c=cella(disagio.g); g.save(); g.beginPath(); g.roundRect(c.x,c.y,c.w,c.h,10); g.fillStyle='rgba(201,58,36,.35)'; g.fill(); g.translate(x,y); g.scale(.68,.68); g.translate(-x,-y); scarafaggio(g,x,y); g.restore(); }
+  if(t==='bruciati'){ const c=cella(disagio.g); g.save(); g.beginPath(); g.roundRect(c.x,c.y,c.w,c.h,10); g.lineWidth=4; g.strokeStyle='#c93a24'; g.stroke();
+    for(let i=0;i<5;i++){ const f=calmo?i/5:(tempo*.6+i/5)%1; tondo(g,c.x+22+i*(c.w-44)/4+Math.sin(f*6+i)*4,c.y+c.h*.55-f*44,5+f*8,'rgba(90,84,80,'+(.6*(1-f))+')'); }
+    const p=calmo?0:Math.sin(tempo*6)*1.5; tondo(g,c.x+c.w-19,c.y+17,17+p,'#ffd23f'); disegnaPadella(g,c.x+c.w-19,c.y+17,13); g.restore(); }
   if(t==='olio'){ const b=calmo?0:Math.sin(tempo*5)*2; tondo(g,x,y,50,'#c93a24'); tondo(g,x,y,45,'#fff6dc'); riq(g,x-36,y-10,72,6,3,'#3a2a22'); riq(g,x-28,y-10,56,34,[2,2,14,14],'#5a4a44'); g.fillStyle='#2b1c10'; g.beginPath(); g.ellipse(x,y-10,27,7,0,0,6.2832); g.fill(); for(const [d,h] of [[-12,18],[0,26],[12,20]]){ g.strokeStyle='rgba(60,50,45,.55)'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(x+d,y-16); g.quadraticCurveTo(x+d+b*2,y-24,x+d,y-10-h); g.stroke(); } }
   if(t==='luce'){ g.fillStyle='rgba(6,14,36,.82)'; g.fillRect(-2000,L.vet,4400,2000); g.fillRect(-2000,44,4400,L.lav-44); tondo(g,x,y,64,'rgba(255,214,110,.16)'); tondo(g,x,y-6,24,'#ffd23f'); riq(g,x-10,y+16,20,16,4,'#b9c7cc'); g.strokeStyle='#8a5a0a'; g.lineWidth=2.5; g.beginPath(); g.moveTo(x-7,y-2); g.lineTo(x-2,y-10); g.lineTo(x+2,y-2); g.lineTo(x+7,y-10); g.stroke(); }
 }
@@ -650,7 +665,7 @@ cv.addEventListener('pointerdown',e=>{
   if(p.y<48){ if(p.x>=304) pausa(); return; }
   if(resto){ TAGLI.forEach((v,k)=>{ const b=tasto(k); if(p.x>=b.x-4&&p.x<b.x+b.w+4&&p.y>=b.y-6&&p.y<=b.y+b.h+6) dai(v); }); return; }
   if(disagio){ const [x,y]=puntoGuaio(), t=disagio.tipo; if(t==='luce'||p.y>=L.lav&&p.y<L.lav+28||t==='olio'&&vicino(p,x,y,52)){ risolvi(); return; }
-    if(t==='scarafaggio'){ const c=cella(disagio.g); if(p.x>=c.x&&p.x<=c.x+c.w&&p.y>=c.y&&p.y<=c.y+c.h){ risolvi(); return; } }
+    if(t==='scarafaggio'||t==='bruciati'){ const c=cella(disagio.g); if(p.x>=c.x&&p.x<=c.x+c.w&&p.y>=c.y&&p.y<=c.y+c.h){ risolvi(); return; } }
     if(t==='arrabbiato'&&p.y<L.lav&&Math.abs(p.x-x)<59){ scelto=clienti.indexOf(disagio.c); risolvi(); return; } }
   if(p.y<L.lav){ const i=Math.max(0,Math.min(2,Math.floor((p.x-3)/118))); if(clienti[i]) scelto=i; return; }
   for(let g=0;g<8;g++){ const c=cella(g), s=scorte[g]; if(p.x>=c.x-1&&p.x<=c.x+c.w+1&&p.y>=c.y-2&&p.y<=c.y+c.h+2){
