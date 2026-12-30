@@ -89,6 +89,7 @@ small{font-size:14px;color:#7a4a26}
 /* ===== Numeri da ritoccare ===== */
 const CLIENTI_GIORNO = 12;
 const PREZZO = 3;            // euro ad arancino
+const MANCIA = 1;            // euro al massimo per cliente, in tutto
 const CHIAMA_DA = 2;         // si può chiamare la cucina da questa scorta in giù
 const FRITTURA = [8,6.5,5,4];      // secondi di attesa dalla cucina, per livello della friggitrice
 const INFORNATA = [5,6,8];         // arancini per volta, per livello delle teglie
@@ -225,7 +226,7 @@ function capita(q){
   if(q.tipo==='arrabbiato'&&i<0) return true;
   disagio={tipo:q.tipo,g:q.cella,c:q.c,t:0}; suono.guaio(q.tipo); vibra([40,40,40]); return true;
 }
-function risolvi(){ if(!disagio) return; mance+=1; const [x,y]=puntoGuaio(); scritta(x,y-20,'Risolto! +1 €'); brilla(x,y,14,'#ffd23f'); suono.cassa(); vibra(30); disagio=null; }
+function risolvi(){ if(!disagio) return; const calmato=disagio.tipo==='arrabbiato', [x,y]=puntoGuaio(); if(!calmato) mance+=1; scritta(x,y-20,calmato?'Calmato!':'Risolto! +1 €'); brilla(x,y,14,'#ffd23f'); suono.cassa(); vibra(30); disagio=null; }
 const tregua=()=>disagio&&disagio.t<RESPIRO;
 
 /* ===== Il resto ===== */
@@ -234,7 +235,7 @@ const tasto=k=>({x:24+k*64,y:H/2+58,w:56,h:56});
 function chiediResto(conto,nome){ resto={conto,nome,paga:[10,20,50].find(v=>v>conto)||50,dato:0,errori:0,fatto:0}; restoInArrivo=false; suono.porta(); }
 function dai(v){ if(!resto||resto.fatto) return; resto.dato+=v; const giusto=resto.paga-resto.conto;
   if(resto.dato>giusto){ resto.errori++; resto.dato=0; suono.no(); vibra(80); resto.msg='Troppo! Ricomincia'; }
-  else if(resto.dato===giusto){ resto.fatto=1; const m=resto.errori?0:2; mance+=m; suono.cassa(); vibra([20,40,30]); resto.msg=m?'Giusto! +2 € di mancia':'Giusto!'; }
+  else if(resto.dato===giusto){ resto.fatto=1; const m=resto.errori?0:MANCIA; mance+=m; suono.cassa(); vibra([20,40,30]); resto.msg=m?'Giusto! +'+m+' € di mancia':'Giusto!'; }
   else { resto.msg=''; suono.moneta(); } }
 
 /* ===== Servire ===== */
@@ -256,9 +257,10 @@ function servito(c,i){
   fila++; serviti++; usciti++; if(lezione===1) lezione=2;
   if(disagio&&disagio.tipo==='arrabbiato'&&disagio.c===c) disagio=null;
   const voto=q>.5&&!c.err?3:q>.22&&c.err<2?2:1; voti.push(voto);
-  const m=(voto===3?2:voto===2?1:0)+(fila>=5?1:0); punti+=p; mance+=m;
+  const m=voto===3&&!restoInArrivo?MANCIA:0;   // chi aspetta il resto lascia la mancia lì
+  punti+=p; mance+=m;
   suono.cassa(); vibra([20,40,30]); brilla(x,L.testa,22,'#ffd23f'); monete(x,L.testa,Math.min(6,c.posti.length));
-  scritta(x,L.fum+30,'+'+p+' €'+(m?' e '+m+' di mancia':'')); if(fila===5) annuncia('Cinque di fila! Mance più ricche',2.5);
+  scritta(x,L.fum+30,'+'+p+' €'+(m?' e '+m+' di mancia':'')); if(fila===5) annuncia('Cinque di fila, che mano!',2.5);
   grazie[i]={t:1.3,look:c.look,gruppo:c.gruppo,voto}; clienti[i]=null; if(restoInArrivo) chiediResto(p,c.nome); if(scelto===i) scegliUrgente();
   prossimo=Math.min(prossimo,clienti.some(Boolean)?arrivo(ritmo)*.6:1.4);
 }
