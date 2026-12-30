@@ -10,7 +10,8 @@ Sei il commesso al banco. Entrano i clienti, ordinano, e tu riempi il vassoio.
 - Trascina col dito i gusti giusti sul vassoio del cliente. Ogni arancino costa 3 €.
 - Un gusto è finito? Arriva dalla cucina appena fritto. Intanto servi un altro: il vassoio a metà ti aspetta.
 - Quando ne restano due, tocca il gusto per chiamare la cucina.
-- Ogni tanto capita un guaio (il gatto, l'olio, la luce, il cliente che ci ripensa). Si risolve con un tocco.
+- Ogni tanto capita un guaio (lo scarafaggio, l'olio, la luce, chi ci ripensa, chi si arrabbia). Si risolve con un tocco.
+- A volte c'è da dare il resto, o arriva la comitiva.
 - Una giornata sono 12 clienti. A fine giornata arrivano le stelle e qualcosa di nuovo per il locale.
 
 Gusti: ragù, pistacchio, spinaci, norma, burro, burro e prosciutto, nero di seppia, salmone.
