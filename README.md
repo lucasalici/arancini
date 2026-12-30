@@ -6,6 +6,8 @@
 
 Sei il commesso al banco. Entrano i clienti, ordinano, e tu riempi il vassoio.
 
+Versione 0.90
+
 ## Come si gioca
 - Al banco ci sono fino a tre clienti, e dietro si forma la coda. Tocca un gusto: l'arancino va a chi lo ha ordinato. Se lo vogliono in più di uno, va al cliente scelto, poi a chi ha meno pazienza. Tocca un cliente per dargli la precedenza, oppure trascina l'arancino fino a lui.
 - Quando di un gusto ne restano due la cucina ne frigge altri da sola: la barra dice quanto manca. Se la teglia si svuota, bisogna aspettare.
