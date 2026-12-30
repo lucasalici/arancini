@@ -112,22 +112,35 @@ const suono={ ac:null,
 };
 const vibra=p=>{try{if(audio<2&&!calmo&&navigator.vibrate)navigator.vibrate(p);}catch(e){}};
 
-/* ===== Musica: tarantella 8 bit, originale, in 6/8 ===== */
+/* ===== Musica: tarantella 8 bit, originale, in 6/8: fischio, marranzano e tamburello ===== */
 const MELODIA=[
- 69,71,72,71,69,68, 69,0,64,69,0,72, 76,74,72,74,72,71, 72,0,69,76,0,0,
- 77,77,76,74,74,72, 76,76,74,72,72,71, 74,72,71,72,71,68, 69,0,76,69,0,0,
- 79,76,72,79,76,72, 77,74,71,67,71,74, 76,77,79,79,81,79, 77,76,74,76,0,72,
- 81,77,72,81,77,72, 79,76,72,79,76,72, 77,76,74,72,71,68, 69,71,72,69,0,0];
+ 76,0,81,80,81,83, 84,83,81,76,0,0, 74,0,80,78,80,81, 83,81,80,76,0,0,
+ 76,0,81,80,81,83, 84,86,88,84,0,81, 83,84,83,80,78,80, 81,0,76,81,0,0,
+ 79,76,79,84,0,84, 83,79,83,86,0,86, 84,81,84,89,88,86, 88,86,84,79,0,0,
+ 77,81,86,84,83,81, 76,81,84,83,81,79, 80,83,86,84,83,80, 81,84,83,81,0,0];
 const Am=[45,57,60,64], Dm=[50,57,62,65], Mi=[40,56,59,64], Do=[48,55,60,64], Sol=[43,55,59,62], Fa=[41,57,60,65];
-const ARMONIA=[Am,Am,Am,Am,Dm,Am,Mi,Am, Do,Sol,Do,Do,Fa,Do,Mi,Am];
-const hz=n=>440*Math.pow(2,(n-69)/12), PASSO=.15;
+const ARMONIA=[Am,Am,Mi,Mi,Am,Am,Mi,Am, Do,Sol,Fa,Do,Dm,Am,Mi,Am];
+const hz=n=>440*Math.pow(2,(n-69)/12), PASSO=.128;
+/* il fischio: onda pura, con un piccolo scivolo all'attacco e il vibrato sulle note lunghe */
+function fischio(f,dur,vol,dopo){const a=suono.ac; if(audio>1||!a)return; const t=a.currentTime+dopo,o=a.createOscillator(),g=a.createGain();
+  o.frequency.setValueAtTime(f*.95,t); o.frequency.exponentialRampToValueAtTime(f,t+.03);
+  if(dur>.2){const l=a.createOscillator(),p=a.createGain(); l.frequency.value=6.5; p.gain.value=f*.012; l.connect(p); p.connect(o.frequency); l.start(t+.08); l.stop(t+dur);}
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.018); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+.02);}
+/* il marranzano: una nota bassa ronzante dentro un filtro che si apre e si chiude */
+function marranzano(f,vol,dopo){const a=suono.ac; if(audio>1||!a)return; const t=a.currentTime+dopo,o=a.createOscillator(),q=a.createBiquadFilter(),g=a.createGain();
+  o.type='sawtooth'; o.frequency.value=f; q.type='bandpass'; q.Q.value=9;
+  q.frequency.setValueAtTime(500,t); q.frequency.exponentialRampToValueAtTime(1700,t+.07); q.frequency.exponentialRampToValueAtTime(600,t+.18);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+  o.connect(q); q.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.22);}
 let nb=0,quando=0;
 setInterval(()=>{const a=suono.ac;if(!a||audio!==0||stato!=='gioco'||document.hidden){quando=0;return;}
   if(quando<a.currentTime)quando=a.currentTime+.05;
   while(quando<a.currentTime+.3){const d=quando-a.currentTime,i=nb%MELODIA.length,k=i%6,acc=ARMONIA[Math.floor(i/6)];
-    if(MELODIA[i]) suono.nota(hz(MELODIA[i]),PASSO*.85,'square',.04,d);
+    if(MELODIA[i]){let n=1; while(n<3&&(i+n)%6&&!MELODIA[i+n])n++; fischio(hz(MELODIA[i]),PASSO*(n-.1),.075,d);}
     if(k===0||k===3) suono.nota(hz(acc[0]+(k?7:0)),PASSO*1.8,'triangle',.13,d);
     if(k===2||k===5) for(const n of acc.slice(1)) suono.nota(hz(n),PASSO*.5,'square',.009,d);
+    if(k===0||k===3||k===5) marranzano(hz(acc[0]),k===5?.05:.09,d);
     suono.tamburello(d,k===0||k===3?.07:.025);
     nb++;quando+=PASSO;}},80);
 
