@@ -285,12 +285,17 @@ function ombra(g,x,y,rx,ry,a){ g.fillStyle='rgba(60,25,5,'+a+')'; g.beginPath();
 /* maioliche disegnate una volta */
 let maiolica=null;
 function piastrelle(){ const o=document.createElement('canvas'); o.width=o.height=120; const g=o.getContext('2d');
-  g.fillStyle='#1f5f73'; g.fillRect(0,0,120,120); g.strokeStyle='rgba(255,244,214,.35)'; g.lineWidth=2; g.strokeRect(0,0,120,120);
+  g.fillStyle='#27a9cf'; g.fillRect(0,0,120,120);
+  g.strokeStyle='#fff7df'; g.lineWidth=3; g.beginPath(); g.moveTo(60,8); g.lineTo(112,60); g.lineTo(60,112); g.lineTo(8,60); g.closePath(); g.stroke();
   for(let i=0;i<4;i++){ g.save(); g.translate(60,60); g.rotate(i*1.5708);
-    g.fillStyle='rgba(255,244,214,.22)'; g.beginPath(); g.ellipse(0,-26,11,24,0,0,6.2832); g.fill();
-    g.fillStyle='rgba(232,155,44,.35)'; g.beginPath(); g.ellipse(27,-27,7,16,.785,0,6.2832); g.fill();
-    g.strokeStyle='rgba(255,244,214,.28)'; g.beginPath(); g.arc(60,-60,26,1.571,3.1416); g.stroke(); g.restore(); }
-  tondo(g,60,60,9,'rgba(232,155,44,.6)'); return o; }
+    g.fillStyle='#fff7df'; g.beginPath(); g.ellipse(0,-18,9,16,0,0,6.2832); g.fill();   // petali
+    g.fillStyle='#4f9d45'; g.beginPath(); g.ellipse(21,-21,5,13,.785,0,6.2832); g.fill();   // foglie
+    g.restore(); }
+  tondo(g,60,60,9,'#ffb224'); tondo(g,60,60,4,'#e8641e');
+  for(const [x,y] of [[0,0],[120,0],[0,120],[120,120]]){ // quattro angoli, una fetta di limone intera
+    tondo(g,x,y,29,'#ffd21f'); tondo(g,x,y,23,'#fff7df'); tondo(g,x,y,19,'#ffe45c');
+    g.strokeStyle='#fff7df'; g.lineWidth=2.5; for(let i=0;i<8;i++){ const q=i*.7854; g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(q)*20,y+Math.sin(q)*20); g.stroke(); } }
+  g.strokeStyle='rgba(255,247,223,.8)'; g.lineWidth=2; g.strokeRect(0,0,120,120); return o; }
 
 /* persone: ognuna è diversa, con nome e faccia che si corrispondono */
 const scegli=a=>a[caso(a.length)];
