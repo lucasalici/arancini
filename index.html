@@ -468,7 +468,8 @@ const L={}; // le altezze della scena, secondo lo schermo
 function disponi(){ const e=H-600; L.fum=70+e*.15; L.banco=208+e*.36; L.sp=1.02+e*.0027; L.piedi=L.banco-39*L.sp; L.testa=L.piedi-4; L.lav=L.banco+37; L.vet=L.lav+29; L.ch=92+e*.17; L.vas=L.vet+L.ch*2+17; L.fondo=H; }
 const xCliente=i=>62+i*118;
 const cella=g=>{const p=POSTO[g];return{x:8+(p%4)*86.5,y:L.vet+4+Math.floor(p/4)*(L.ch+4),w:84.5,h:L.ch};};
-const padella=c=>[c.x+c.w-19,c.y+L.ch*.42];
+/* La padella ha una fascia tutta sua in cima alla cella: sopra si frigge, sotto si serve */
+const fascia=c=>Math.max(30,c.h*.34);
 function posto(c,i){ const n=c.posti.length, col=n<=4?n:n<=8?4:5, righe=Math.ceil(n/col), r=Math.floor(i/col), inR=Math.min(col,n-r*col), alt=H-L.vas-46;
   return [180+(i%col-(inR-1)/2)*(col===5?48:58), L.vas+38+alt*(r+.5)/righe]; }
 const raggio=n=>Math.min(n<=4?24:n<=8?18:15,(H-L.vas-46)/(n<=4?2.6:n<=8?4.7:6.9));
@@ -564,10 +565,14 @@ function vetrina(g){
     riq(g,c.x+3,c.y+c.h-22,c.w-6,20,6,'#fff6dc'); stretto(g,q.breve||q.n,cx,c.y+c.h-11,14,c.w-12,'#43210f');
     // scorta
     tondo(g,c.x+13,c.y+13,10.5,poco?'#c93a24':'#fff6dc'); testo(g,String(Math.max(0,s.n)),c.x+13,c.y+14,15,poco?'#fff':'#43210f','center',1);
-    // padella
-    if(s.frigge>0||poco&&stato==='gioco'){ const [px,py]=s.n<=0?[cx,base-r*.9]:padella(c), pr=s.n<=0?21:17, puls=s.frigge>0||calmo?0:Math.sin(tempo*6)*1.2;
-      tondo(g,px,py,pr+puls,s.frigge>0?'#fff6dc':'#ffd23f'); disegnaPadella(g,px,py,pr*.72);
-      if(s.frigge>0){ g.lineWidth=4; g.lineCap='butt'; g.strokeStyle='#e6d3ac'; g.beginPath(); g.arc(px,py,pr,0,6.2832); g.stroke(); g.strokeStyle='#f58a07'; g.beginPath(); g.arc(px,py,pr,-1.5708,-1.5708+6.2832*(1-s.frigge/s.durata)); g.stroke(); } }
+    // padella: a teglia vuota grande al centro, altrimenti un tasto nella fascia in alto
+    if(s.n<=0&&(s.frigge>0||stato==='gioco')){ const px=cx, py=base-r*.9, puls=s.frigge>0||calmo?0:Math.sin(tempo*6)*1.2;
+      tondo(g,px,py,21+puls,s.frigge>0?'#fff6dc':'#ffd23f'); disegnaPadella(g,px,py,15);
+      if(s.frigge>0){ g.lineWidth=4; g.lineCap='butt'; g.strokeStyle='#e6d3ac'; g.beginPath(); g.arc(px,py,21,0,6.2832); g.stroke(); g.strokeStyle='#f58a07'; g.beginPath(); g.arc(px,py,21,-1.5708,-1.5708+6.2832*(1-s.frigge/s.durata)); g.stroke(); } }
+    else if(s.frigge>0||poco&&stato==='gioco'){ const bx=c.x+27, by=c.y+3, bw=c.w-30, bh=fascia(c)-7, puls=s.frigge>0||calmo?0:Math.sin(tempo*6)*1.2;
+      riq(g,bx-puls,by-puls*.5,bw+puls*2,bh+puls,9,s.frigge>0?'#fff6dc':'#ffd23f');
+      if(s.frigge>0){ riq(g,bx+4,by+bh-6,bw-8,3,1.5,'#e6d3ac'); riq(g,bx+4,by+bh-6,(bw-8)*(1-s.frigge/s.durata),3,1.5,'#f58a07'); }
+      disegnaPadella(g,bx+13,by+bh/2-(s.frigge>0?2:0),9); testo(g,s.frigge>0?'Frigge':'Friggi',bx+bw/2+11,by+bh/2+(s.frigge>0?-2:1),12,'#43210f','center',1); }
     // la lezione del primo giorno
     if(lezione===1&&stato==='gioco'){ const cl=clienti[scelto], k=cl?cl.posti.findIndex((v,j)=>!cl.pieno[j]):-1; if(k>=0&&cl.posti[k]===gu){ g.lineWidth=5; g.strokeStyle='#ffd23f'; g.globalAlpha=calmo?1:.6+Math.sin(tempo*6)*.4; g.beginPath(); g.roundRect(c.x,c.y,c.w,c.h,10); g.stroke(); g.globalAlpha=1; } }
   });
@@ -705,7 +710,7 @@ cv.addEventListener('pointerdown',e=>{
     if(t==='arrabbiato'&&p.y<L.lav&&Math.abs(p.x-x)<59){ scelto=clienti.indexOf(disagio.c); risolvi(); return; } }
   if(p.y<L.lav){ const i=Math.max(0,Math.min(2,Math.floor((p.x-3)/118))); if(clienti[i]) scelto=i; return; }
   for(let g=0;g<8;g++){ const c=cella(g), s=scorte[g]; if(p.x>=c.x-1&&p.x<=c.x+c.w+1&&p.y>=c.y-2&&p.y<=c.y+c.h+2){
-    const [px,py]=padella(c); if(s.n<=0||s.n<=CHIAMA_DA&&!s.frigge&&vicino(p,px,py,23)){ chiama(g); suono.moneta(); return; }
+    if(s.n<=0||s.n<=CHIAMA_DA&&!s.frigge&&p.y<c.y+fascia(c)){ chiama(g); suono.moneta(); return; }
     drag={g,x:p.x,y:p.y,x0:p.x,y0:p.y,id:e.pointerId,mosso:false}; try{cv.setPointerCapture(e.pointerId);}catch(_){} return; } }
 });
 let spazza=null; // il dito che spazza la cenere
