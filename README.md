@@ -12,11 +12,11 @@ Versione 0.90
 - Al banco ci sono fino a tre clienti, e dietro si forma la coda. Tocca un gusto: l'arancino va a chi lo ha ordinato. Se lo vogliono in più di uno, va al cliente scelto, poi a chi ha meno pazienza. Tocca un cliente per dargli la precedenza, oppure trascina l'arancino fino a lui.
 - Quando di un gusto ne restano due la cucina ne frigge altri da sola: la barra dice quanto manca. Se la teglia si svuota, bisogna aspettare.
 - Se dai un gusto che non ha ordinato, il cliente perde un po' di pazienza e non lascia la mancia (al massimo 1 € a cliente).
-- Ogni tanto capita un guaio (lo scarafaggio, il topo, le api, l'olio, la luce, gli arancini carbonizzati da rifriggere, chi ci ripensa, chi si arrabbia, la cenere dell'Etna da spazzare, il gabbiano, il gas che finisce, il POS che non prende, la doppia fila, i 50 € da cambiare). Si risolve con un tocco; se lo ignori, il tempo corre lo stesso. La prima volta che ne vedi uno il tempo resta fermo finché non lo risolvi.
-- A volte c'è da dare il resto, o arriva la comitiva.
+- Ogni tanto capita un guaio (lo scarafaggio, il topo, le api, l'olio, la luce, gli arancini carbonizzati da rifriggere, chi ci ripensa, chi si arrabbia, la cenere dell'Etna da spazzare, il gabbiano, il gas che finisce, il POS che non prende, la doppia fila, i 50 € da cambiare, lo scirocco, chi chiede «un'arancina»). Si risolve con un tocco; se lo ignori, il tempo corre lo stesso. La prima volta che ne vedi uno il tempo resta fermo finché non lo risolvi.
+- A volte c'è da dare il resto, o arriva la comitiva, il devoto di Sant'Agata che ordina per tutta la candelora, il pescivendolo che grida.
 - Una giornata sono 12 clienti. Le stelle dipendono da quanto li hai fatti aspettare e dagli errori.
 - Se un cliente se ne va senza pagare perdi 3 € per ogni arancino già sul suo vassoio, e comunque almeno 3 €.
-- Con l'incasso compri, nell'ordine che vuoi, arredi e migliorie per il locale.
+- Con l'incasso compri, nell'ordine che vuoi, migliorie per la cucina, arredi, tende e maioliche. Di tende, maioliche e banconi puoi averne più d'una e cambiarle quando ti va.
 - Per ricominciare dal giorno 1 c'è «Ricomincia da zero», nella schermata iniziale e in pausa.
 - La sfida del giorno si apre al giorno 4 e ha gli stessi clienti e gli stessi ordini per tutti.
 
