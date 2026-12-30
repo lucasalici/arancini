@@ -8,12 +8,13 @@ Sei il commesso al banco. Entrano i clienti, ordinano, e tu riempi il vassoio.
 
 ## Come si gioca
 - Tocca gli arancini che il cliente ha ordinato: finiscono sul suo vassoio. Per servire un altro cliente toccalo, oppure trascina l'arancino fino a lui.
-- Quando di un gusto ne restano due compare «Friggi» in cima alla cella: toccalo e la cucina ne frigge altri. Sotto, gli arancini si servono come sempre; se il cliente non vuole quel gusto, toccando dovunque nella cella si frigge.
+- Quando di un gusto ne restano due la cucina ne frigge altri da sola: la barra dice quanto manca. Se la teglia si svuota, bisogna aspettare.
 - Se dai il gusto sbagliato il cliente perde un po' di pazienza e non lascia la mancia (al massimo 1 € a cliente).
-- Ogni tanto capita un guaio (lo scarafaggio, l'olio, la luce, gli arancini carbonizzati da rifriggere, chi ci ripensa, chi si arrabbia, la cenere dell'Etna da spazzare, il gabbiano, il gas che finisce, il POS che non prende, la doppia fila, i 50 € da cambiare). Si risolve con un tocco; se lo ignori, il tempo corre lo stesso. La prima volta che ne vedi uno il tempo resta fermo finché non lo risolvi.
+- Ogni tanto capita un guaio (lo scarafaggio, il topo, le api, l'olio, la luce, gli arancini carbonizzati da rifriggere, chi ci ripensa, chi si arrabbia, la cenere dell'Etna da spazzare, il gabbiano, il gas che finisce, il POS che non prende, la doppia fila, i 50 € da cambiare). Si risolve con un tocco; se lo ignori, il tempo corre lo stesso. La prima volta che ne vedi uno il tempo resta fermo finché non lo risolvi.
 - A volte c'è da dare il resto, o arriva la comitiva.
 - Una giornata sono 12 clienti. Le stelle dipendono da quanto li hai fatti aspettare e dagli errori.
-- Con l'incasso compri arredi e migliorie per il locale.
+- Se un cliente se ne va senza pagare perdi 3 € per ogni arancino già sul suo vassoio, e comunque almeno 3 €.
+- Con l'incasso compri, nell'ordine che vuoi, arredi e migliorie per il locale.
 - Per ricominciare dal giorno 1 c'è «Ricomincia da zero», nella schermata iniziale e in pausa.
 - La sfida del giorno si apre al giorno 4 e ha gli stessi clienti e gli stessi ordini per tutti.
 

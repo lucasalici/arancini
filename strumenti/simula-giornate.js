@@ -6,13 +6,13 @@ window.gioca=(o)=>{ const dt=.05; let az=1.5,t=0; const quando={luce:1};
   if(disagio&&(disagio.tipo==='luce'||disagio.tipo==='cenere'))continue;
   const f=scorte.findIndex(s=>s.n<=CHIAMA_DA&&!s.frigge); if(f>=0&&Math.random()<o.F){ chiama(f); az=o.A*.5; continue; }
   const ord=clienti.map((c,i)=>[c,i]).filter(a=>a[0]).sort((a,b)=>a[0].t-b[0].t);
-  for(const [c,i] of ord){ const k=c.posti.findIndex((v,j)=>!c.pieno[j]&&scorte[v].n>0&&!(disagio&&(disagio.tipo==='scarafaggio'||disagio.tipo==='bruciati')&&disagio.g===v)); if(k>=0){ az=o.A; if(scelto!==i){scelto=i;az+=.6;}
+  for(const [c,i] of ord){ const k=c.posti.findIndex((v,j)=>!c.pieno[j]&&scorte[v].n>0&&!(disagio&&(INFESTA(disagio.tipo)||disagio.tipo==='bruciati')&&disagio.g===v)); if(k>=0){ az=o.A; if(scelto!==i){scelto=i;az+=.6;}
     if(Math.random()<o.E){ const w=[0,1,2,3,4,5,6,7].find(g=>!c.posti.includes(g)&&scorte[g].n>0); if(w!==undefined)metti(w,i); } else metti(c.posti[k],i); break; } }
  }
  return stato==='gioco'?null:t; };
 let ult; fine=()=>{stato='fine';ult=chiudiConti();};
 window.carriera=(o,G,N,compra)=>{ const righe=[...Array(G)].map(()=>({st:0,tre:0,una:0,persi:0,cassa:0,mance:0,dur:0,rit:0,bl:0}));
- for(let n=0;n<N;n++){ localStorage.clear(); soldi=0; arrediN=0; for(const k in liv)liv[k]=0;
+ for(let n=0;n<N;n++){ localStorage.clear(); soldi=0; arr=[]; for(const k in liv)liv[k]=0;
   for(let g=0;g<G;g++){ inizia(); const r0=ritmo,t=gioca(o),q=righe[g]; if(t===null){q.bl++;stato='fine';break;} q.st+=ult.s;q.tre+=ult.s===3;q.una+=ult.s===1;q.persi+=persi;q.cassa+=ult.cassa;q.mance+=mance;q.dur+=t;q.rit+=r0;
    if(compra){ let m; while((m=merci().sort((a,b)=>a.p-b.p)[0])&&m.p<=soldi){soldi-=m.p;m.fai();} if(!merci().length&&!righe.tutto)righe.tutto=g+1; } } }
  return {tutto:righe.tutto,r:righe.map((q,g)=>[g+1,...['rit','st','tre','una','persi','cassa','mance','dur'].map(k=>+(q[k]/N).toFixed(2)),q.bl])}; };
