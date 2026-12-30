@@ -720,7 +720,9 @@ cv.addEventListener('pointermove',e=>{ if(spazza){ const p=punto(e); passata(Mat
 cv.addEventListener('pointermove',e=>{ if(drag&&e.pointerId===drag.id){ Object.assign(drag,punto(e)); if(Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>14) drag.mosso=true; } });
 cv.addEventListener('pointerup',e=>{
   if(!drag||e.pointerId!==drag.id) return; const p=punto(e), d=drag; drag=null; if(stato!=='gioco'||resto) return;
-  if(!d.mosso){ metti(d.g,scelto,{x:d.x0,y:d.y0}); return; }
+  if(!d.mosso){ const c=clienti[scelto], vuole=c&&c.posti.some((v,j)=>v===d.g&&!c.pieno[j]);
+    if(!vuole&&chiama(d.g)){ suono.moneta(); return; }   // non è il suo e sta finendo: il tocco frigge, senza errore
+    metti(d.g,scelto,{x:d.x0,y:d.y0}); return; }
   const da={x:p.x,y:p.y-30}; if(p.y-30<L.lav) metti(d.g,Math.max(0,Math.min(2,Math.floor((p.x-3)/118))),da); else if(p.y>L.vas-24) metti(d.g,scelto,da);
 });
 cv.addEventListener('pointercancel',()=>drag=null);

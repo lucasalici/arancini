@@ -8,7 +8,7 @@ Sei il commesso al banco. Entrano i clienti, ordinano, e tu riempi il vassoio.
 
 ## Come si gioca
 - Tocca gli arancini che il cliente ha ordinato: finiscono sul suo vassoio. Per servire un altro cliente toccalo, oppure trascina l'arancino fino a lui.
-- Quando di un gusto ne restano due compare «Friggi» in cima alla cella: toccalo e la cucina ne frigge altri. Sotto, gli arancini si servono come sempre.
+- Quando di un gusto ne restano due compare «Friggi» in cima alla cella: toccalo e la cucina ne frigge altri. Sotto, gli arancini si servono come sempre; se il cliente non vuole quel gusto, toccando dovunque nella cella si frigge.
 - Se dai il gusto sbagliato il cliente perde un po' di pazienza e non lascia la mancia (al massimo 1 € a cliente).
 - Ogni tanto capita un guaio (lo scarafaggio, l'olio, la luce, gli arancini carbonizzati da rifriggere, chi ci ripensa, chi si arrabbia, la cenere dell'Etna da spazzare, il gabbiano, il gas che finisce, il POS che non prende, la doppia fila, i 50 € da cambiare). Si risolve con un tocco; se lo ignori, il tempo corre lo stesso. La prima volta che ne vedi uno il tempo resta fermo finché non lo risolvi.
 - A volte c'è da dare il resto, o arriva la comitiva.
