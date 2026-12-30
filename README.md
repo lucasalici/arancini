@@ -14,6 +14,7 @@ Sei il commesso al banco. Entrano i clienti, ordinano, e tu riempi il vassoio.
 - A volte c'è da dare il resto, o arriva la comitiva.
 - Una giornata sono 12 clienti. Le stelle dipendono da quanto li hai fatti aspettare e dagli errori.
 - Con l'incasso compri arredi e migliorie per il locale.
+- Per ricominciare dal giorno 1 c'è «Ricomincia da zero», nella schermata iniziale e in pausa.
 - La sfida del giorno ha gli stessi clienti e gli stessi ordini per tutti.
 
 Gusti: ragù, pistacchio, spinaci, norma, burro, prosciutto, nero di seppia, salmone.

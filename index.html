@@ -44,6 +44,7 @@ button:focus-visible{outline:3px solid var(--mare);outline-offset:3px}
 button.lieve{background:#f3dfae;color:var(--bruno);box-shadow:0 4px 0 #d9bd7d}
 button:disabled{opacity:.5;cursor:default}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.filo{background:none;color:#7a4a26;box-shadow:none;min-height:44px;margin-top:4px;padding:6px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 #go,#again{font:400 23px/1 Insegna,Banco,sans-serif;min-height:60px}
 small{font-size:14px;color:#7a4a26}
 #stelle{display:flex;justify-content:center;gap:6px;margin:12px 0 4px}
@@ -63,6 +64,7 @@ small{font-size:14px;color:#7a4a26}
 <button id="go">Apri il banco</button>
 <div class="due"><button class="lieve" id="daily">Sfida del giorno</button><button class="lieve" id="negozio">Per il locale</button></div>
 <p id="best"><small></small></p>
+<button class="filo" data-zero>Ricomincia da zero</button>
 </div></div>
 <div class="pan" id="pausa"><div class="box">
 <h2>Un attimo di pausa</h2>
@@ -70,6 +72,13 @@ small{font-size:14px;color:#7a4a26}
 <button class="lieve" id="suoni"></button>
 <button class="lieve" id="chiudi">Chiudi la giornata</button>
 <p><small>Se chiudi adesso, l'incasso di oggi non conta.</small></p>
+<button class="filo" data-zero>Ricomincia da zero</button>
+</div></div>
+<div class="pan" id="zero"><div class="box">
+<h2>Ricominciare da zero?</h2>
+<p>Torni al giorno 1. Perdi soldi, arredi, migliorie e record, e non si può annullare.</p>
+<button id="zeroSi">Sì, ricomincia da zero</button>
+<button class="lieve" id="zeroNo">No, torna indietro</button>
 </div></div>
 <div class="pan" id="bottega"><div class="box">
 <h2>Per il locale</h2><p id="soldi1"></p><div class="merce" id="merce1"></div>
@@ -625,6 +634,11 @@ $('go').onclick=()=>inizia(); $('again').onclick=()=>inizia(sfida); $('home').on
 $('negozio').onclick=()=>{scaffale();mostra('bottega');}; $('fuori').onclick=menu;
 $('riprendi').onclick=()=>{stato='gioco';suono.avvia();mostra('');}; $('chiudi').onclick=menu;
 $('suoni').onclick=()=>{audio=(audio+1)%3;salva.set('audio',audio);$('suoni').textContent=['Musica e suoni','Solo suoni','Silenzio'][audio];};
+/* Ricomincia da zero: cancella solo i dati di questo gioco, tiene la scelta dell'audio */
+for(const b of document.querySelectorAll('[data-zero]')) b.onclick=()=>mostra('zero');
+$('zeroNo').onclick=()=>mostra(stato==='pausa'?'pausa':'start');
+$('zeroSi').onclick=()=>{ try{ for(const k of Object.keys(localStorage)) if(k.startsWith('banco.')&&k!=='banco.audio') localStorage.removeItem(k); }catch(e){}
+  soldi=0; arrediN=0; giorno=1; for(const m of MIGLIORIE) liv[m.k]=0; menu(); };
 $('share').onclick=()=>{if(file)navigator.share({files:[file]}).catch(()=>{});};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa();});
 
