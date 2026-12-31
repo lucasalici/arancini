@@ -91,8 +91,30 @@ small{font-size:14px;color:#7a4a26}
 .oriz #stelle{margin:6px 0 0}.oriz #stelle svg{width:42px;height:42px}.oriz #cassa{font-size:38px}
 .oriz #card{width:34%}
 #card{display:block;width:56%;margin:16px auto 0;border-radius:10px}
+/* Il resto: pulsanti veri sopra la scena. Fuori dal riquadro il dito passa, così la pausa risponde */
+#resto{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));pointer-events:none}
+#resto.on{display:flex}
+#resto .box{pointer-events:auto;touch-action:none;margin:0;max-width:372px;padding:16px 12px 14px;animation:arriva .3s ease-out}
+@keyframes arriva{from{opacity:0;transform:translateY(14px)}}
+#resto .box p{margin:6px 0}
+#paga{display:inline-block;min-width:124px;padding:8px 14px;border-radius:8px;outline:2px solid rgba(255,255,255,.6);outline-offset:-7px;font:400 28px/1.3 Insegna,Banco,sans-serif}
+#dato{font:400 21px/1.3 Insegna,Banco,sans-serif;color:#23693a}#dato.no{color:var(--rosso)}
+#tagli{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:6px 0;touch-action:none}
+#tagli button{touch-action:none;margin:0;padding:0;font:400 27px/1 Insegna,Banco,sans-serif;color:var(--bruno);box-shadow:0 4px 0 rgba(67,33,15,.25);-webkit-touch-callout:none}
+#tagli .moneta{flex:0 0 76px;height:76px;border-radius:50%}
+#tagli .carta{flex:1 1 28%;height:66px;border-radius:8px}
+#tagli button.giu{transform:translateY(3px) scale(.95);box-shadow:none;filter:brightness(1.12)}
+#tagli.basta{opacity:.45}
+.oriz #resto .box{max-width:520px;padding:10px 14px}.oriz #tagli{flex-wrap:nowrap}.oriz #resto .box p{margin:3px 0}.oriz #tagli .moneta{flex-basis:70px;height:70px}.oriz #tagli .carta{height:62px}
 </style>
 <div id="wrap"><canvas id="c" role="img" aria-label="Il banco degli arancini, con i clienti e la vetrina"></canvas></div>
+<div id="resto" role="dialog" aria-labelledby="restoT"><div class="box">
+<h2 id="restoT">Il resto</h2>
+<p id="conto"></p><div id="paga"></div>
+<p id="dato" aria-live="polite"></p>
+<div id="tagli"></div>
+<p><small>Tocca monete e banconote</small></p>
+</div></div>
 <div class="pan on" id="start"><div class="box">
 <h1>Al banco degli arancini</h1>
 <p>Tocca gli arancini ordinati: ognuno va a chi lo aspetta. Tocca un cliente per dargli la precedenza.</p>
@@ -325,10 +347,9 @@ const tregua=()=>disagio&&disagio.t<RESPIRO;
 
 /* ===== Il resto ===== */
 const TAGLI=[1,2,5,10,20];
-const tasto=k=>({x:L.rx+24+k*64,y:H/2+58,w:56,h:56});
-function chiediResto(conto,nome){ resto={conto,nome,paga:restoInArrivo==='50'?50:[10,20,50].find(v=>v>conto)||50,dato:0,errori:0,fatto:0}; restoInArrivo=false; suono.porta(); }
+function chiediResto(conto,nome){ resto={conto,nome,paga:restoInArrivo==='50'?50:[10,20,50].find(v=>v>conto)||50,dato:0,errori:0,fatto:0,da:performance.now()}; restoInArrivo=false; drag=null; spazza=null; suono.porta(); }
 function dai(v){ if(!resto||resto.fatto) return; resto.dato+=v; const giusto=resto.paga-resto.conto;
-  if(resto.dato>giusto){ resto.errori++; resto.dato=0; suono.no(); vibra(80); resto.msg='Troppo! Ricomincia'; }
+  if(resto.dato>giusto){ resto.errori++; resto.dato=0; suono.no(); vibra(80); resto.msg='Troppo! Ricomincia da 0 €'; }
   else if(resto.dato===giusto){ resto.fatto=1; const m=resto.errori?0:MANCIA; mance+=m; suono.cassa(); vibra([20,40,30]); resto.msg=m?'Giusto! +'+m+' € di mancia':'Giusto!'; }
   else { resto.msg=''; suono.moneta(); } }
 
@@ -775,14 +796,14 @@ function disegnaGuaio(g){ if(!disagio||stato!=='gioco') return; const [x,y]=punt
   if(t==='olio'){ const b=calmo?0:Math.sin(tempo*5)*2; tondo(g,x,y,50,'#c93a24'); tondo(g,x,y,45,'#fff6dc'); riq(g,x-36,y-10,72,6,3,'#3a2a22'); riq(g,x-28,y-10,56,34,[2,2,14,14],'#5a4a44'); g.fillStyle='#2b1c10'; g.beginPath(); g.ellipse(x,y-10,27,7,0,0,6.2832); g.fill(); for(const [d,h] of [[-12,18],[0,26],[12,20]]){ g.strokeStyle='rgba(60,50,45,.55)'; g.lineWidth=4; g.lineCap='round'; g.beginPath(); g.moveTo(x+d,y-16); g.quadraticCurveTo(x+d+b*2,y-24,x+d,y-10-h); g.stroke(); } }
   if(t==='luce'){ g.fillStyle='rgba(6,14,36,.82)'; if(L.oriz){ g.fillRect(-2000,44,2000+L.vx-4,2000); g.fillRect(L.vx-4,L.vet,2400,2000); } else { g.fillRect(-2000,L.vet,4400,2000); g.fillRect(-2000,44,4400,L.lav-44); } tondo(g,x,y,64,'rgba(255,214,110,.16)'); tondo(g,x,y-6,24,'#ffd23f'); riq(g,x-10,y+16,20,16,4,'#b9c7cc'); g.strokeStyle='#8a5a0a'; g.lineWidth=2.5; g.beginPath(); g.moveTo(x-7,y-2); g.lineTo(x-2,y-10); g.lineTo(x+2,y-2); g.lineTo(x+7,y-10); g.stroke(); }
 }
-function disegnaResto(g){
-  if(!resto) return; const y=H/2-150; g.fillStyle='rgba(6,38,50,.72)'; g.fillRect(-2000,-200,4400,2000); g.save(); g.translate(L.rx,0);
-  riq(g,12,y,336,290,26,'#fff6dc'); testo(g,'Il resto',180,y+32,28,'#c93a24','center',1);
-  stretto(g,'Il conto è '+resto.conto+' €. '+resto.nome+' paga con',180,y+64,15,310,'#43210f');
-  riq(g,115,y+80,130,58,8,resto.paga===50?'#eda55a':resto.paga===20?'#86b4dc':'#e79494'); g.strokeStyle='rgba(255,255,255,.6)'; g.lineWidth=2; g.beginPath(); g.roundRect(120,y+85,120,48,5); g.stroke(); testo(g,resto.paga+' €',180,y+110,30,'#43210f','center',1);
-  testo(g,resto.msg||'Stai dando '+resto.dato+' €',180,y+168,20,resto.msg&&!resto.fatto?'#c93a24':'#23693a','center',1);
-  TAGLI.forEach((v,k)=>{ const b=tasto(k); b.x-=L.rx; if(v<5){ tondo(g,b.x+28,b.y+30,27,'rgba(67,33,15,.2)'); tondo(g,b.x+28,b.y+27,27,v===2?'#c9c9c4':'#e0a312'); tondo(g,b.x+28,b.y+27,19,v===2?'#ffd86b':'#e6e6e0'); } else { riq(g,b.x,b.y+9,56,42,6,'rgba(67,33,15,.2)'); riq(g,b.x,b.y+6,56,42,6,v===5?'#bcc3bb':v===10?'#e79494':'#86b4dc'); } testo(g,String(v),b.x+28,b.y+28,21,'#43210f','center',1); });
-  testo(g,'Tocca monete e banconote',180,y+276,14,'#7a4a26'); g.restore();
+const COLORI={1:'radial-gradient(circle,#e6e6e0 0 48%,#e0a312 50%)',2:'radial-gradient(circle,#ffd86b 0 48%,#c9c9c4 50%)',5:'#bcc3bb',10:'#e79494',20:'#86b4dc',50:'#eda55a'};
+let restoVisto='';
+function disegnaResto(g){   // nella scena solo il velo scuro; il riquadro è fatto di elementi veri (#resto)
+  const r=resto, chiave=r?[r.conto,r.nome,r.paga,r.dato,r.errori,r.msg||'',r.fatto?1:0].join('|'):'';
+  if(r){ g.fillStyle='rgba(6,38,50,.72)'; g.fillRect(-2000,-200,4400,2000); }
+  if(chiave===restoVisto) return; restoVisto=chiave; $('resto').classList.toggle('on',!!r); if(!r) return;
+  $('conto').textContent='Il conto è '+r.conto+' €. '+r.nome+' paga con'; $('paga').textContent=r.paga+' €'; $('paga').style.background=COLORI[r.paga];
+  $('dato').textContent=r.msg||'Stai dando '+r.dato+' €'; $('dato').className=r.msg&&!r.fatto?'no':''; $('tagli').className=r.fatto?'basta':'';
 }
 function barra(g){
   if(stato==='menu') return; const cx=L.oriz?L.vx-4:196, px=W-44;
@@ -906,12 +927,20 @@ $('share').onclick=()=>{if(file)navigator.share({files:[file]}).catch(()=>{});};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa();});
 
 /* ===== Dito: un tocco serve chi ha ordinato quel gusto, trascinando si può servire chi si vuole ===== */
-const punto=e=>{const r=cv.getBoundingClientRect(),d=cv.width/r.width;return{x:((e.clientX-r.left)*d-ox)/scala,y:((e.clientY-r.top)*d-oy)/scala};};
+const punto=e=>{const r=cv.getBoundingClientRect();return{x:((e.clientX-r.left)*cv.width/r.width-ox)/scala,y:((e.clientY-r.top)*cv.height/r.height-oy)/scala};};
+/* Monete e banconote: ogni dito conta appena tocca, anche se un altro è ancora appoggiato. Tra due pezzi vale il più vicino.
+   Nei primi istanti non contano: sono i tocchi che andavano alla vetrina. */
+const RESTO_PRONTO=350;
+const paga=(b,forte)=>{ if(stato!=='gioco'||!resto||!forte&&performance.now()-resto.da<RESTO_PRONTO) return; suono.avvia(); dai(+b.dataset.v); b.classList.add('giu'); clearTimeout(b.su); b.su=setTimeout(()=>b.classList.remove('giu'),130); };
+$('tagli').append(...TAGLI.map(v=>{ const b=document.createElement('button'); b.type='button'; b.dataset.v=v; b.textContent=v; b.className=v<5?'moneta':'carta'; b.style.background=COLORI[v]; b.setAttribute('aria-label',v+' euro'); b.onclick=e=>{ if(e.detail===0) paga(b,true); }; return b; }));   // detail 0: tastiera e lettori di schermo
+$('tagli').addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); let m=1e9, scelta=null;
+  for(const b of $('tagli').children){ const r=b.getBoundingClientRect(), d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom)); if(d<m){ m=d; scelta=b; } }
+  if(m<=16) paga(scelta); });
 const vicino=(p,x,y,r)=>Math.hypot(p.x-x,p.y-y)<=r;
 cv.addEventListener('pointerdown',e=>{
   if(stato!=='gioco'||drag&&!e.isPrimary) return; drag=null; suono.avvia();   /* un primo dito nuovo vuol dire che il tocco di prima è andato perso */ const p=punto(e);
   if(p.y<48){ if(p.x>=W-56) pausa(); return; }
-  if(resto){ TAGLI.forEach((v,k)=>{ const b=tasto(k); if(p.x>=b.x-4&&p.x<b.x+b.w+4&&p.y>=b.y-6&&p.y<=b.y+b.h+6) dai(v); }); return; }
+  if(resto) return;
   if(disagio){ const [x,y]=puntoGuaio(), t=disagio.tipo; if(t==='cenere'&&p.x>=L.vx&&p.y>=L.vet&&p.y<L.vf){ drag=null; spazza={x:p.x,y:p.y,x0:p.x,y0:p.y,mosso:false}; passata(p,p); return; }
     if(t==='pos'&&vicino(p,x,y,56)){ disagio.colpi++; suono.moneta(); if(disagio.colpi>=3) risolvi(); return; }
     if(t==='gabbiano'){ const c=cella(disagio.g); if(p.x>=c.x&&p.x<=c.x+c.w&&p.y>=c.y&&p.y<=c.y+c.h){ risolvi(); return; } }
@@ -954,6 +983,7 @@ function misura(){const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRat
   scala=Math.min(cv.width/W,cv.height/(L.oriz?332:600));H=Math.min(L.oriz?560:800,cv.height/scala);ox=(cv.width-W*scala)/2;oy=Math.max(0,(cv.height-H*scala)/2);disponi();sotto();
   if(prima!==undefined&&prima!==L.oriz){ voli=[]; pausa(); } }   // girando il telefono il gioco va in pausa
 addEventListener('resize',misura); misura();
+if(window.ResizeObserver) new ResizeObserver(()=>{ const r=cv.getBoundingClientRect(), d=Math.min(3,devicePixelRatio||1); if(Math.abs(r.width*d-cv.width)>1||Math.abs(r.height*d-cv.height)>1) misura(); }).observe(cv);   // l'app installata cambia altezza anche senza 'resize'
 let prima=0;
 function giro(t){const dt=Math.min(.05,(t-prima)/1000);prima=t;if(stato==='menu')tempo+=dt;if(!document.hidden)avanza(dt);quadro();requestAnimationFrame(giro);}
 function avvio(){ menu(); requestAnimationFrame(t=>{prima=t;requestAnimationFrame(giro);}); }
