@@ -36,4 +36,6 @@ Un gioco da fila alla posta: semplice, rilassante, senza pubblicità e senza sol
 
 Idea e direzione di Luca Salici, sviluppo con l'AI.
 
-© Luca Salici. Tutti i diritti riservati.
+Tutti i diritti riservati.
+
+Un progetto di [Luca Salici](https://www.lucasalici.it/).

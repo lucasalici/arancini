@@ -24,6 +24,8 @@
 html,body{height:100%;overflow:hidden;background:var(--notte);color:var(--bruno);font:800 16px/1.35 Banco,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>.coda{display:flex;justify-content:center;align-items:center;gap:6px 22px;flex-wrap:wrap;flex:none}#start .coda .filo{width:auto;margin:4px 0 0}.coda a{margin-top:4px;padding:10px 4px;font-size:15px;color:#7a4a26;text-underline-offset:3px}.oriz #start .coda{margin-bottom:auto}</style>
+<link rel="canonical" href="https://lucasalici.github.io/arancini/">
 </head>
 <body>
 <style>
@@ -97,7 +99,7 @@ small{font-size:14px;color:#7a4a26}
 <button id="go">Apri il banco</button>
 <div class="due"><button class="lieve" id="daily">Sfida del giorno</button><button class="lieve" id="negozio">Per il locale</button></div>
 <p id="best"><small></small></p>
-<button class="filo" data-zero>Ricomincia da zero</button>
+<div class="coda"><button class="filo" data-zero>Ricomincia da zero</button><a href="https://www.lucasalici.it/">di Luca Salici</a></div>
 </div></div>
 <div class="pan" id="pausa"><div class="box">
 <h2>Un attimo di pausa</h2>
@@ -958,5 +960,6 @@ function avvio(){ menu(); requestAnimationFrame(t=>{prima=t;requestAnimationFram
 window.claude?.hot?.ready?window.claude.hot.ready(avvio):avvio();
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script data-goatcounter="https://lucasalici.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
