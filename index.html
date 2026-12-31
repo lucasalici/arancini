@@ -907,7 +907,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa();});
 const punto=e=>{const r=cv.getBoundingClientRect(),d=cv.width/r.width;return{x:((e.clientX-r.left)*d-ox)/scala,y:((e.clientY-r.top)*d-oy)/scala};};
 const vicino=(p,x,y,r)=>Math.hypot(p.x-x,p.y-y)<=r;
 cv.addEventListener('pointerdown',e=>{
-  if(stato!=='gioco'||drag) return; suono.avvia(); const p=punto(e);
+  if(stato!=='gioco'||drag&&!e.isPrimary) return; drag=null; suono.avvia();   /* un primo dito nuovo vuol dire che il tocco di prima è andato perso */ const p=punto(e);
   if(p.y<48){ if(p.x>=W-56) pausa(); return; }
   if(resto){ TAGLI.forEach((v,k)=>{ const b=tasto(k); if(p.x>=b.x-4&&p.x<b.x+b.w+4&&p.y>=b.y-6&&p.y<=b.y+b.h+6) dai(v); }); return; }
   if(disagio){ const [x,y]=puntoGuaio(), t=disagio.tipo; if(t==='cenere'&&p.x>=L.vx&&p.y>=L.vet&&p.y<L.vf){ drag=null; spazza={x:p.x,y:p.y,x0:p.x,y0:p.y,mosso:false}; passata(p,p); return; }
